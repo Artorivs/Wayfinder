@@ -1,11 +1,13 @@
 # Wayfinder architecture and data dictionary
 
+Terms follow the [glossary](../GLOSSARY.md). Consequential trade-offs are in the [decision records](adr).
+
 A browser renders an interview and a linked set of case records in memory. The same pure evaluation functions power ordinary screening, professional trace inspection, conditional comparisons and the route view. Teaching exercises have isolated state.
 
 ## How information flows
 
 1. The narrative suggests topics using patterns. Optional document extraction returns text for review. Optional AI suggests categories and questions from a separately confirmed excerpt.
-2. The user creates an item for a possible act. Alternative interpretations share that item. Independent acts can have the same topic.
+2. The user creates an item for a possible act. Each later addition asks whether it is another act, another interpretation of the current one, or not yet known. Interpretations share an item and can be withdrawn. An unconfirmed item is kept with its finding withheld. Independent acts can have the same topic.
 3. Each answer advances the question graph. A revised answer removes later answers on that branch. A hypothetical uses a copy.
 4. The gate checks act identity, classification and linked conflicts. Procedural status affects the next steps independently of the underlying screening.
 5. The timeline uses dated records linked to each item. Editing a linked record invalidates that item's exception confirmation. Unrelated entries preserve it.

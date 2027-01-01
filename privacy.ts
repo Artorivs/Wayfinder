@@ -43,6 +43,7 @@ export async function restore(file: Blob, password: string) {
 }
 export function scrub(s: string) {
   return s
+    .replace(/(?<!\d)1[3-9]\d[- ]\d{4}[- ]?\d{4}(?!\d)/g, '[编号]')
     .replace(/\d{17}[Xx\d]|\d{7,}/g, '[编号]')
     .replace(/[\w.+-]+@[\w.-]+/g, '[邮箱]')
     .replace(/(地址|姓名|住址|联系人|申请人)[：: ]*[^，,。\n；;]+/g, '$1[已删]')

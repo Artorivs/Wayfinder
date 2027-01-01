@@ -1,4 +1,13 @@
-# Verification record · 0.9.9
+# Verification record · 1.0.0
+
+## Review for this release
+
+- On 1 January 2027 the encoded rules were compared again with the official Chinese texts of the Reconsideration Law (Articles 11, 20–29, 34, 62 and 88), the implementing regulation (Articles 23–26, 30 and 31), the 2026 SPC interpretation (Articles 2–7) and both holiday notices. No discrepancy was found in the provisions used. The pages for the Administrative Litigation, Penalty and Compulsory Enforcement Laws could not be retrieved in this review, so those citations rest on the earlier check. This was an AI-assisted comparison, not a legal sign-off.
+- Cases for interview questions Q51 to Q55 run in verify.mjs, covering renamed and withdrawn classifications, route wording, differing dates, isolated conflicts and a corrected service date.
+- The accessibility scan covers eight views in light and dark themes with no reported violations. Chromium 159 passed the interface, archive, comparison, offline reload and discard-confirmation checks. Firefox and WebKit run in the CI workflow.
+- The optional PDF and image extraction, live AI providers and the Lean file were not exercised again. Their code is unchanged, apart from wider masking of mobile numbers before an AI request.
+
+The sections below were first recorded for earlier builds. Their automated checks were rerun except where noted above.
 
 The review covers selected provisions of the [Administrative Reconsideration Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_70518816df484be18f6b38fa295750bb.html) and [implementing regulation](https://xzfy.moj.gov.cn/c/2026-05-13/523605.shtml). Treat the Chinese texts as authoritative. Check other laws and administrative regulations under Article 23(1)(5) separately.
 

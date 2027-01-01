@@ -2,6 +2,7 @@
   box-sizing: border-box;
 }
 :root {
+  color-scheme: light dark;
   --ink: #132f43;
   --teal: #105f5d;
   --quiet: #435967;
@@ -49,9 +50,11 @@ h2 {
   font: 700 12px system-ui;
   color: var(--ink);
 }
-.right,
-.heading button {
+.right {
   margin-left: auto;
+}
+.heading h2 {
+  margin-right: auto;
 }
 button,
 textarea,

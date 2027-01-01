@@ -1,4 +1,4 @@
-import { evaluate } from './engine.ts'
+import { evaluate, unsure } from './engine.ts'
 import type { Act } from './engine.ts'
 import { topics } from './rules.ts'
 
@@ -52,10 +52,33 @@ export function branch(item: Item, topic: string) {
   return {
     ...item,
     branches: [...item.branches, { topic, answers: [] }],
-    chosen: -1,
+    chosen: unsure,
     clear: false,
     method: '',
   }
+}
+// Withdraw a mistaken interpretation. With one left, that one is in force again.
+export function unbranch(item: Item, index: number): Item {
+  if (item.branches.length < 2 || !item.branches[index]) return item
+  const branches = item.branches.filter((_, i) => i !== index)
+  const chosen =
+    branches.length === 1
+      ? 0
+      : item.chosen === index
+        ? unsure
+        : item.chosen > index
+          ? item.chosen - 1
+          : item.chosen
+  return { ...item, branches, chosen, clear: false, method: '' }
+}
+// Editing a record withdraws the exception check only for the acts it is linked to.
+export function relink(items: Item[], before: Entry[], after: Entry[]) {
+  const linked = (entries: Entry[], id: string) =>
+    JSON.stringify(entries.filter((e) => e.links.includes(id)))
+  return items.map((i) => ({
+    ...i,
+    clear: i.clear && linked(before, i.id) === linked(after, i.id),
+  }))
 }
 export function conflicts(item: Item, entries: Entry[]) {
   const linked = entries.filter((e) => e.links.includes(item.id))
@@ -217,6 +240,7 @@ export function validate(data: Dossier) {
       !Array.isArray(i.branches) ||
       !i.branches.length ||
       i.branches.length > 7 ||
+      new Set(i.branches.map((b) => b.topic)).size !== i.branches.length ||
       !Number.isInteger(i.chosen) ||
       i.chosen < -1 ||
       i.chosen >= i.branches.length ||

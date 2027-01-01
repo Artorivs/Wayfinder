@@ -8,7 +8,8 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     out=Path(os.getenv('WF_OUTPUT',tmp))
     out.mkdir(exist_ok=True,parents=True)
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-    p=browser.new_page(viewport={'width':1200,'height':960},offline=True)
+    # Illustrations are read at print size, so keep them sharp.
+    p=browser.new_page(viewport={'width':1200,'height':960},offline=True,device_scale_factor=2 if os.getenv('WF_OUTPUT') else 1)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.on('request',lambda r:errors.append(r.url) if r.url.startswith('http') else None)
@@ -31,10 +32,31 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     results(unknown)
     click('查封、扣押或冻结')
     click('＋ 行政处罚')
+    results(no)
+    ask=p.get_by_role('group',name='是什么关系')
+    assert ask.get_by_role('button').all_text_contents()==['另一项独立行为','同一行为的另一种解释','还不能确定','取消']
+    ask.screenshot(path=out/'ask.png')
+    click('取消')
+    assert ask.count()==0
+    click('＋ 行政处罚')
+    click('同一行为的另一种解释')
+    assert p.locator('.result').count()==1
+    assert '存在多种定性' in p.locator('.result > h3').inner_text()
+    click('移除“行政处罚”定性')
+    results(no)
+    click('＋ 行政处罚')
+    click('还不能确定')
+    assert '行为是否独立尚未确认' in p.locator('.result > h3').last.inner_text()
+    click('移除此行为')
+    results(no)
+    click('＋ 行政处罚')
+    click('另一项独立行为')
     click('当场作出')
     results(no,yes)
     screen('pair')
     click('＋ 行政处罚')
+    assert p.get_by_role('button',name='同一行为的另一种解释').count()==0
+    click('另一项独立行为')
     click('事后作出')
     results(no,yes,no)
     click('移除此行为')
@@ -82,6 +104,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         p.set_viewport_size({'width':width,'height':810})
         p.emulate_media(color_scheme='dark')
         assert p.evaluate('document.body.scrollWidth')<=width
+    assert p.evaluate('getComputedStyle(document.documentElement).colorScheme')=='light dark'
     assert not errors,errors
     browser.close()
     print('Offline UI checks passed')

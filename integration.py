@@ -6,7 +6,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     out=Path(os.getenv('WF_OUTPUT',temp))
     out.mkdir(exist_ok=True,parents=True)
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-    p=b.new_page(viewport={'width':1200,'height':940},offline=True)
+    p=b.new_page(viewport={'width':1200,'height':940},offline=True,device_scale_factor=2 if os.getenv('WF_OUTPUT') else 1)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.on('dialog',lambda d:d.accept())
@@ -76,7 +76,10 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         for width in [360,1200]:
             p.set_viewport_size({'width':width,'height':900})
             assert p.evaluate('document.body.scrollWidth')<=width,tab
-        if os.getenv('WF_AUDIT'):audit()
+        if os.getenv('WF_AUDIT'):
+            for scheme in ['light','dark']:
+                p.emulate_media(color_scheme=scheme)
+                audit()
     if os.getenv('WF_HELPER'):
         p.context.set_offline(False)
         p.goto('http://127.0.0.1:8765/')

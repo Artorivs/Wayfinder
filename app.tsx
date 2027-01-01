@@ -3,15 +3,15 @@ import { English } from './english.tsx'
 import type { Dossier } from './model.ts'
 import { Workspace, Path, Estimate, References } from './workspace.tsx'
 import { Assistant, Files, Learn } from './extras.tsx'
-import { fresh, branch, gate } from './model.ts'
+import { fresh, branch, unbranch, relink, gate } from './model.ts'
 import type { Item, Entry } from './model.ts'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { questions, topics, sources, reviewed, common } from './rules.ts'
 import type { Citation } from './rules.ts'
 import { choose, evaluate, examples, labels, suggest, unsure } from './engine.ts'
 import type { Act } from './engine.ts'
-import config from './package.json'
+import { version } from './package.json'
 
 function Sources({ refs }: { refs: Citation[] }) {
   return (
@@ -171,7 +171,7 @@ function Result({
           </div>
         ))}
         <small>
-          规则路径　
+          规则路径{'　'}
           {[...r.path.map((s) => s.id), ...(r.status === 'unknown' ? [] : [r.id])].join(' → ')}
         </small>
       </div>
@@ -213,6 +213,15 @@ function App() {
   const [view, setView] = useState('案件分析')
   const [detail, toggle] = useState(false)
   const [example, setExample] = useState('')
+  const [pending, ask] = useState('')
+  const dirty = items.length + entries.length + cases.length > 0 || !!note.trim()
+  // Case data lives in memory only, so let the browser confirm before it is lost.
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
   const suggestions = suggest(note)
   const item = items[active]
   const current = item?.branches[focus]
@@ -226,6 +235,7 @@ function App() {
       return
     if (!next) save([])
     setNote(next)
+    ask('')
     setItems([])
     setEntries([])
     setFocus(0)
@@ -234,25 +244,20 @@ function App() {
     setExample(next)
     setView('案件分析')
   }
-  function add(topic: string) {
+  // An unconfirmed entry stays on record, but its finding is withheld.
+  function add(topic: string, identified = true) {
     if (items.length >= 100) return alert('本案最多 100 项')
-    if (
-      item &&
-      item.identified &&
-      item.branches.length === 1 &&
-      !item.conflict &&
-      item.branches[0]!.topic !== topic
-    ) {
-      if (
-        confirm(
-          '这是另一项独立行为吗？选择“确定”新增，选择“取消”返回。若只是同一行为的不同定性，请在下方添加候选定性。',
-        ) === false
-      )
-        return
-    }
     select(items.length)
     setFocus(0)
-    setItems([...items, fresh(topic)])
+    setItems([...items, { ...fresh(topic), identified }])
+    ask('')
+  }
+  function interpret(topic: string) {
+    if (!item) return
+    const next = branch(item, topic)
+    update(active, next)
+    setFocus(next.branches.length - 1)
+    ask('')
   }
   function remove() {
     if (!window.confirm('移除当前行为、答案及仅与它关联的记录？')) return
@@ -264,6 +269,7 @@ function App() {
     )
     select(0)
     setFocus(0)
+    ask('')
   }
   const views = [
     '案件分析',
@@ -337,15 +343,7 @@ function App() {
             entries={entries}
             change={(es) => {
               setEntries(es)
-              setItems(
-                items.map((i) => ({
-                  ...i,
-                  clear:
-                    i.clear &&
-                    JSON.stringify(entries.filter((e) => e.links.includes(i.id))) ===
-                      JSON.stringify(es.filter((e) => e.links.includes(i.id))),
-                })),
-              )
+              setItems(relink(items, entries, es))
             }}
             update={update}
             edit={edit}
@@ -360,6 +358,7 @@ function App() {
             }}
             replace={(d) => {
               save([])
+              ask('')
               setItems(d.items)
               setEntries(d.entries)
               setNote(d.note)
@@ -379,7 +378,7 @@ function App() {
           <>
             <div className="notice">
               <b>期限提醒</b>
-              　请立即核对签收、知悉与申请日期。“路径与日期”仅估算部分普通处罚期限。本工具不会提交申请或延长期限。
+              {'　'}请立即核对签收、知悉与申请日期。“路径与日期”仅估算部分普通处罚期限。本工具不会提交申请或延长期限。
             </div>
             <div className="grid">
               <div className="input">
@@ -397,7 +396,7 @@ function App() {
                     placeholder="例如：城管拿走了我的东西，后来又给我一张罚单。请先隐去个人信息。"
                   />
                   <div className="examples">
-                    试用示例　
+                    试用示例{'　'}
                     {examples.map(([name, s]) => (
                       <button key={name} aria-pressed={example === s} onClick={() => reset(s)}>
                         {name}
@@ -405,7 +404,7 @@ function App() {
                     ))}
                   </div>
                   <p>
-                    描述仅用于关键词提示。下列加号用于新增独立行为。同一行为的其他解释，请在“核实事实”中添加候选定性。
+                    描述仅用于关键词提示。用加号添加第一项。再次添加时，请先说明它是另一项行为，还是同一行为的另一种解释。
                   </p>
                   {note.trim() && (
                     <div className="cue">
@@ -421,11 +420,33 @@ function App() {
                     <button
                       key={id}
                       className={suggestions.includes(id) ? 'suggest' : ''}
-                      onClick={() => add(id)}
+                      onClick={() => (item ? ask(id) : add(id))}
                     >
                       ＋ {t.name}
                     </button>
                   ))}
+                  {pending && item && (
+                    <div className="cue" role="group" aria-labelledby="which">
+                      <p id="which">
+                        <b>
+                          “{topics[pending]!.name}”与当前的“{active + 1} ·{' '}
+                          {item.branches.map((b) => topics[b.topic]!.name).join(' / ')}
+                          ”是什么关系？
+                        </b>
+                      </p>
+                      <p>
+                        看文书和经过，不看名称。另有独立的决定、措施或逾期不处理，通常是另一项行为。同一次经历换了说法，或补交了材料，行为数量不变。一份决定包含多项内容时，可先选“还不能确定”。
+                      </p>
+                      <button autoFocus onClick={() => add(pending)}>
+                        另一项独立行为
+                      </button>
+                      {!item.branches.some((b) => b.topic === pending) && (
+                        <button onClick={() => interpret(pending)}>同一行为的另一种解释</button>
+                      )}
+                      <button onClick={() => add(pending, false)}>还不能确定</button>
+                      <button onClick={() => ask('')}>取消</button>
+                    </div>
+                  )}
                 </article>
                 {current && item && (
                   <article>
@@ -462,9 +483,7 @@ function App() {
                       <select
                         value=""
                         onChange={(e) => {
-                          const next = branch(item, e.target.value)
-                          update(active, next)
-                          setFocus(next.branches.length - 1)
+                          interpret(e.target.value)
                         }}
                       >
                         <option value="" disabled>
@@ -505,6 +524,16 @@ function App() {
                           </select>
                         </label>
                         <p>正在核对：{topics[current.topic]!.name}。切换问题不改变所采用的定性。</p>
+                        <button
+                          onClick={() => {
+                            if (!confirm('移除这一候选定性及其答案？')) return
+                            const next = unbranch(item, focus)
+                            update(active, next)
+                            setFocus(Math.max(0, next.chosen))
+                          }}
+                        >
+                          移除“{topics[current.topic]!.name}”定性
+                        </button>
                       </div>
                     )}
                     <Interview
@@ -599,7 +628,7 @@ function App() {
               Educational screening only. Verify deadlines independently.
             </p>
           </details>
-          问津 · Wayfinder　v{config.version}　｜　教学原型，适用范围限中国大陆现行所列条文。按 2026
+          问津 · Wayfinder　v{version}　｜　教学原型，适用范围限中国大陆现行所列条文。按 2026
           年 7 月 1
           日起施行的实施条例设计，不处理旧案及过渡适用。工具不代表行政机关、法院或律师，不构成个案法律意见，不保证结果，不排除法定责任。
           <p>

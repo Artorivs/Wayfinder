@@ -126,6 +126,10 @@ export function Workspace({
     id: uuid(),
   })
   const [draft, set] = useState(blank)
+  function load(e: Entry) {
+    set(e)
+    document.querySelector('main select')?.scrollIntoView({ block: 'center' })
+  }
   function save() {
     if (!draft.links.length || (entries.length >= 500 && !entries.some((e) => e.id === draft.id)))
       return
@@ -252,7 +256,7 @@ export function Workspace({
                         .filter(Boolean)
                         .join('、')}
                     </p>
-                    <button onClick={() => set(e)}>编辑</button>
+                    <button onClick={() => load(e)}>编辑</button>
                     <button
                       onClick={() => {
                         if (confirm('移除这条记录？')) {
@@ -323,16 +327,7 @@ export function Workspace({
                                 {locate(note, e.passage)}
                               </p>
                             )}
-                            <button
-                              onClick={() => {
-                                set(e)
-                                document
-                                  .querySelector('main select')
-                                  ?.scrollIntoView({ block: 'center' })
-                              }}
-                            >
-                              核对这条记录
-                            </button>
+                            <button onClick={() => load(e)}>核对这条记录</button>
                           </details>
                         ))}
                     </div>

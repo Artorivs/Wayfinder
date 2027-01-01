@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     for name in ['chromium', 'firefox', 'webkit']:
         browser = getattr(pw,name).launch(executable_path=os.getenv('CHROMIUM_PATH') if name=='chromium' else None)
-        page = browser.new_page(viewport={'width':1200,'height':900})
+        page = browser.new_page(viewport={'width':1200,'height':900},device_scale_factor=2 if os.getenv('WF_OUTPUT') else 1)
         page.route('http**',lambda route:route.abort())
         page.set_default_timeout(6500)
         errors = []

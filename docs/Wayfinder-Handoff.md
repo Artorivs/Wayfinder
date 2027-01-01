@@ -1,12 +1,16 @@
 # 问津 · Wayfinder — Project handoff for another AI model
 
-**Historical baseline** — v0.3.0, private GitHub repository Artorivs/Wayfinder, commit `5644cc015e928404666da015513614bfb161fdfa1af1eff96098c5773fd7032d`.
+**Historical baseline** — v0.3.0, GitHub repository Artorivs/Wayfinder (private at the time), commit `5644cc015e928404666da015513614bfb161fdfa1af1eff96098c5773fd7032d`.
 
 **Original design interview** — The owner accepted the domain model in Q51. The proposed visualisation in Q52 is still open. The owner requested a portable record for other models. Use this as background for the owner’s next request. There is no automatic instruction to restart an interview, change files or publish anything.
 
-## Current engineering snapshot · v0.9.9
+## Current engineering snapshot · v1.0.0
 
-Read CHANGELOG.md, README.md and docs/Verification.md first. The current release candidate adds case comparison, independent simulations, evidence excerpts, service conflict warnings, offline shell installation, limited English practice, topic reuse and browser checks. Keep the repo private. The QR points to the restricted repository. No public service is configured. Full localisation, live model validation, independent legal and security review, real-device accessibility and broader procedural coverage remain open. The source and current tests take precedence over earlier design notes.
+Read CHANGELOG.md, README.md, GLOSSARY.md and docs/Verification.md first. This coursework release finishes the Q51 behaviour by asking how each new item relates to the current act, and fixes defects found in review. The repository is public and the owner has confirmed that this is intended. The QR points to it. No hosted service is configured. Full localisation, live model validation, independent legal and security review, real-device accessibility and broader procedural coverage remain open. The source and current tests take precedence over earlier design notes.
+
+## Previous engineering snapshot · v0.9.9
+
+The release candidate added case comparison, independent simulations, evidence excerpts, service conflict warnings, offline shell installation, limited English practice, topic reuse and browser checks.
 
 ## Previous engineering snapshot · v0.8.0
 
@@ -17,7 +21,7 @@ The owner asked for all feasible local work to be completed. This later build im
 - Optional encrypted .wfc exports, local PDF and image helper, session-scoped AI suggestions using a configurable chat endpoint, five teaching questions, reasoning traces, interactive comparisons and SVG/PNG route exports.
 - Tested through TypeScript, Node, seeded properties, Chromium, a local document helper, automated accessibility checks and four small Lean propositions. Only a mock provider was tested. No formal proof about the implementation or interpretation of law.
 - Code map additions include model.ts for linked records, status and calendar logic, workspace.tsx for visualisations, privacy.ts for archive and provider functions, extras.tsx for optional tools, helper.py for document extraction, verify.mjs and integration.py for checks. Read README.md, SECURITY.md and docs/Verification.md for exact operational limits.
-- The repository remains private. Public hosting, real-world legal review, broader time rules, independent browser and privacy audits, live model validation and production governance remain open. The application stores relationships in linked records. It has no persistent graph server or automatic evidence reconciliation.
+- The repository was private at this stage. Public hosting, real-world legal review, broader time rules, independent browser and privacy audits, live model validation and production governance remain open. The application stores relationships in linked records. It has no persistent graph server or automatic evidence reconciliation.
 
 ## 1. Purpose and deliverables
 
@@ -80,7 +84,7 @@ The owner approved a graph model in Q51. Keep the following concepts separate an
 - Reuse safe question patterns. Never transfer one person’s facts or outcome to another case because wording is similar. Invalidate reused work when relevant facts, law, rule versions or model settings change.
 - Use temporary sessions by default. Future persistence should be opt-in and encrypted. Protect credentials, redact diagnostics and verify release integrity. Client-side executable code cannot be guaranteed secret on the user’s device.
 - The intended audiences are the public, professional users and students. Preserve accessible responsive layouts, keyboard support, light and dark themes, clear legal limitations and accurate AI disclosures.
-- The project uses a non-commercial source-available code licence. Original documentation and teaching examples use CC BY-NC 4.0. Third-party materials retain their own terms. The repository is private. A future public website and QR code remain objectives, subject to separate review and permission.
+- The project uses a non-commercial source-available code licence. Original documentation and teaching examples use CC BY-NC 4.0. Third-party materials retain their own terms. The repository is now public. A hosted website remains an objective, subject to separate review and permission.
 
 ## 4. Worked example for checking future designs
 
@@ -101,11 +105,23 @@ The example does not establish a deadline. A date printed on a document, the dat
 | Q54 · Conflicts | Keep competing accounts with their sources. Ask a focused follow-up and suspend only affected conclusions. | The person reports silence but a letter appears to refuse the same request. |
 | Q55 · Release criteria | Require reviewed examples, date-boundary tests, an offline demo and a report identifying unresolved dates. | Does correcting one date preserve another act and its comparison? |
 
+### Behaviour in v1.0.0
+
+Each test case above is a regression check at the end of verify.mjs. This records what the build does. It does not record owner approval of Q52 to Q55.
+
+| Question | Current behaviour |
+| --- | --- |
+| Q51 · accepted | A new item is another act, another reading of the current act, or an unconfirmed entry whose finding is withheld. |
+| Q52 | Separate views for evidence, route and timeline. An untriggered rule never produces an instruction to sue. |
+| Q53 | A printed date earlier than receipt is accepted. A different date of knowledge, or a missing service date, withholds the estimate. |
+| Q54 | A disputed record suspends the linked acts only. The person marks the dispute. Contradictions in free text are not detected. |
+| Q55 | Correcting a service date clears the confirmation for that act. Other acts and saved comparisons are unchanged. |
+
 If the owner explicitly asks to resume the design interview, the next unresolved point is Q52. A useful first question is whether the initial release should present all three views or begin with a single route map that expands to show facts and dates. If the owner asks for another task, follow that request directly.
 
 ## 6. Technical reference and remaining work
 
-The project can be discussed from this document alone. For code changes, verify the current checkout or obtain a source snapshot. The private repository link alone does not grant access.
+The project can be discussed from this document alone. For code changes, verify the current checkout or obtain a source snapshot. The public repository can be cloned without credentials.
 
 | File | Role |
 | --- | --- |

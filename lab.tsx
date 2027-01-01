@@ -80,7 +80,7 @@ export function Lab({ cases, drop }: { cases: Dossier[]; drop: (i: number) => vo
           <div className="refs">
             {(
               [
-                ['review', '第62、88条'],
+                ['review', '第34、62、88条'],
                 ['suit', '第26、44至48、101条'],
                 ['time', '第2至7条'],
               ] as const

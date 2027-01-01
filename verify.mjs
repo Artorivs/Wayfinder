@@ -3,6 +3,8 @@ import * as fc from 'fast-check'
 import {
   fresh,
   branch,
+  unbranch,
+  relink,
   gate,
   period,
   route,
@@ -103,6 +105,9 @@ await assert.rejects(restore(new Blob([bytes]), pw))
 assert.equal(selectModel('罚款和扣押', 'simple', 'pro').model, 'pro')
 assert.equal(selectModel('罚款', 'simple', 'pro').model, 'simple')
 assert.ok(!scrub('姓名：某某，13812345678').includes('某某'))
+for (const phone of ['138-1234-5678', '138 1234 5678', '13812345678'])
+  assert.equal(scrub('电话' + phone), '电话[编号]')
+assert.equal(scrub('2026-08-02 签收'), '2026-08-02 签收')
 assert.throws(() => endpoint('http://untrusted.example/v1/chat/completions'))
 const cache = new Map()
 let count = 0
@@ -170,3 +175,62 @@ assert.equal(
 globalThis.fetch = async () => new Response('a'.repeat(64001))
 await assert.rejects(() => run('m', 'different input'), /回复过长/)
 console.log('Simulations, mixed service, local routing, topic comparison and size limits passed')
+
+// Design interview cases. See section 5 of docs/Wayfinder-Handoff.md.
+{
+  const at = (item, date, kind) => ({ ...event(date, kind), links: [item.id] })
+  const seizure = { ...fresh('force'), branches: [{ topic: 'force', answers: [0] }] }
+  const fine = { ...later, ...{ id: crypto.randomUUID() } }
+
+  // Q51. A new name for the same removal never adds an act, and can be withdrawn.
+  const renamed = branch(seizure, 'penalty')
+  assert.equal(renamed.id, seizure.id)
+  assert.match(gate(renamed, []), /多种定性/)
+  assert.deepEqual(unbranch(renamed, 1).branches, seizure.branches)
+  assert.equal(gate(unbranch(renamed, 1), []), '')
+  const three = { ...branch(renamed, 'taking'), chosen: 2 }
+  assert.equal(unbranch(three, 0).chosen, 1)
+  assert.equal(unbranch(three, 2).chosen, -1)
+  assert.equal(unbranch(seizure, 0), seizure)
+  assert.match(gate({ ...seizure, identified: false }, []), /独立尚未确认/)
+  const twice = { ...seizure, branches: [...seizure.branches, ...seizure.branches] }
+  assert.throws(() => validate({ note: '', entries: [], items: [twice] }))
+
+  // Q52. An untriggered rule never becomes an instruction to sue.
+  for (const answers of [[1], [2, 0], [2, 3], [-1], []])
+    for (const proceeding of ['', '尚未受理']) {
+      const steps = route({ ...act, branches: [{ topic: 'penalty', answers }], proceeding }, [])
+      assert.ok(!/直接起诉|提起诉讼|可以起诉/.test(steps.join()))
+    }
+
+  // Q53. Printed date before receipt is normal. A separate date of knowledge suspends the estimate.
+  const served = [at(fine, '2026-08-03', '决定作出'), at(fine, '2026-08-07', '签收或拒收')]
+  const first = period(fine, served)
+  assert.equal(first.start, '2026-08-07')
+  assert.ok(period(fine, [...served, at(fine, '2026-08-05', '知悉')]).warning)
+  assert.ok(period(fine, [served[0], { ...served[1], date: '' }]).warning)
+
+  // Q54. A conflict suspends the act it concerns and no other.
+  const letter = { ...at(fine, '2026-08-09', '证据材料'), disputed: true }
+  assert.ok(period(fine, [...served, letter]).warning)
+  assert.equal(gate(seizure, [...served, letter]), '')
+
+  // Q55. Correcting one service date changes that estimate, and leaves the rest alone.
+  const snapshot = structuredClone({ note: '', items: [seizure, fine], entries: served })
+  const held = structuredClone(snapshot)
+  const confirmed = { ...seizure, clear: true }
+  const corrected = [served[0], { ...served[1], date: '2026-08-10' }]
+  const [a, b] = relink([confirmed, fine], served, corrected)
+  assert.ok(a.clear && !b.clear)
+  assert.ok(period(b, corrected).warning)
+  assert.equal(period({ ...b, clear: true }, corrected).end, '2026-10-09')
+  assert.deepEqual(period(fine, served), first)
+  assert.deepEqual(snapshot, held)
+}
+console.log('Design interview cases Q51 to Q55 passed')
+// Names shown to readers and the cache key must move together.
+import { readFileSync } from 'node:fs'
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
+assert.ok(readFileSync('sw.js', 'utf8').includes("'" + version + "'"), 'Update the worker cache')
+for (const file of ['README.md', 'CHANGELOG.md', 'docs/Verification.md'])
+  assert.ok(readFileSync(file, 'utf8').includes(version), file + ' names another version')
