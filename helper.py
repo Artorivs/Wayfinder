@@ -42,9 +42,11 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
-        if self.headers.get('Host')!=f'{HOST}:{PORT}' or self.path!='/':
+        files={'Wayfinder.html':'text/html','icon192.png':'image/png','icon512.png':'image/png','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json'}
+        name='Wayfinder.html' if self.path=='/' else self.path[1:]
+        if self.headers.get('Host')!=f'{HOST}:{PORT}' or name not in files:
             return self.send_error(404)
-        self.reply((ROOT/'Wayfinder.html').read_bytes(),'text/html')
+        self.reply((ROOT/name).read_bytes(),files[name])
     def do_POST(self):
         if self.path!='/extract' or self.headers.get('Host')!=f'{HOST}:{PORT}' or self.headers.get('Origin')!=ORIGIN or self.headers.get('X-Wayfinder')!='extract':
             return self.send_error(403)

@@ -11,3 +11,11 @@ This educational build is intended for fictional cases. Do not use confidential,
 ## Publication checklist
 
 Before any external release, review source currency, special procedures and limits, legal advice boundaries, accessibility and supported browsers. Identify the operator, contact channel and actual processors. Verify notice, consent, withdrawal, retention, deletion, incident response, cross-border processing and AI labelling obligations for the intended deployment. Review third-party rights and naming. No live service terms, operator identity, compliance approval or completed external audit are represented by this prototype.
+
+## Release candidate review
+
+Endpoint changes clear the temporary credential and both suggestion caches. Responses are limited to 64,000 bytes before parsing, with a separate length and schema check on the content. The exact cache stays in the assistant view and the related-topic history stores topic identifiers only. Some identifying details will survive masking. Never send real case material.
+
+The service worker caches four static assets on a dedicated origin. It ignores query-bearing URLs, POST requests and other origins. The public application code is readable. Password encryption applies to exported archives only. Reports, presentation screenshots, in-memory comparisons and the original files are outside that protection. Clear the case and close the tab after the exercise. Removing an installed app may leave site data in the browser.
+
+This is an internal source review and a set of functional tests. Production use needs independent privacy and security review, including deployment configuration, parser isolation, access controls and actual provider behaviour.

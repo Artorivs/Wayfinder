@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { topics } from './rules.ts'
+import { suggest } from './engine.ts'
+import { topics, questions } from './rules.ts'
 import type { Dossier } from './model.ts'
-import { assist, restore, seal, selectModel, scrub } from './privacy.ts'
+import { assist, restore, seal, matches, routeModel, scrub } from './privacy.ts'
 import type { Hint } from './privacy.ts'
 
 export function Files({
@@ -73,7 +74,7 @@ export function Files({
             if (f)
               run(async () => {
                 const d = await restore(f, password)
-                if (!confirm('用此案卷替换当前案件？')) return '已取消'
+                if (!confirm('用此案卷替换当前案件并清除对照方案？')) return '已取消'
                 replace(d)
                 return '已恢复。'
               })
@@ -160,7 +161,22 @@ export function Assistant({ note }: { note: string }) {
     },
     [],
   )
-  const { model, complex } = selectModel(preview, basic, advanced)
+  const [history, R] = useState<string[][]>([])
+  const [override, O] = useState('')
+  const similar = matches(preview, history)
+  const {
+    model: auto,
+    complex,
+    conserve,
+  } = routeModel(
+    preview,
+    basic,
+    advanced,
+    url,
+    navigator.hardwareConcurrency,
+    (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+  )
+  const model = (override === 'basic' ? basic : override === 'advanced' ? advanced : auto).trim()
   async function ask() {
     if (
       !confirm(
@@ -178,6 +194,7 @@ export function Assistant({ note }: { note: string }) {
     F(undefined)
     try {
       const r = await assist(url, model, token, preview, cache.current, controller.signal)
+      R((old) => [suggest(preview), ...old].slice(0, 12))
       F(r.hint)
       M(r.hit ? '复用本页相同片段的建议' : '模型回复已收到')
     } catch {
@@ -203,7 +220,16 @@ export function Assistant({ note }: { note: string }) {
       >
         <label>
           完整接口地址
-          <input type="url" value={url} onChange={(e) => U(e.target.value)} />
+          <input
+            type="url"
+            value={url}
+            onChange={(e) => {
+              U(e.target.value)
+              K('')
+              cache.current.clear()
+              R([])
+            }}
+          />
         </label>
         <label>
           常规模型
@@ -234,12 +260,35 @@ export function Assistant({ note }: { note: string }) {
           {complex ? '长文本、多主题或疑有冲突' : '常规片段'} · 选用 {model || '请填写模型名'}
           。只缓存本页完全相同的输入及配置。相似描述仅复用本地问卷。
         </p>
+        {conserve && (
+          <p>
+            本机可用线程或浏览器报告的内存较少，自动模式优先选常规模型。浏览器估计不反映模型服务器实际负载。
+          </p>
+        )}
+        <label>
+          模型选择
+          <select value={override} onChange={(e) => O(e.target.value)}>
+            <option value="">自动</option>
+            <option value="basic">常规</option>
+            <option value="advanced">复杂</option>
+          </select>
+        </label>
+        {similar.length > 0 && (
+          <div className="cue">
+            <b>本次会话有类似主题，可以先离线核对</b>
+            {similar.map((k) => (
+              <p key={k}>{questions[topics[k]!.start]!.title}</p>
+            ))}
+            仅按主题重合度推荐，不复用其他案情的回答。
+          </div>
+        )}
         <button disabled={!preview.trim() || !model} onClick={ask}>
           确认发送前核对
         </button>
         <button
           onClick={() => {
             cache.current.clear()
+            R([])
             P('')
             K('')
             F(undefined)

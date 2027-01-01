@@ -1,3 +1,6 @@
+import { Lab } from './lab.tsx'
+import { English } from './english.tsx'
+import type { Dossier } from './model.ts'
 import { Workspace, Path, Estimate, References } from './workspace.tsx'
 import { Assistant, Files, Learn } from './extras.tsx'
 import { fresh, branch, gate } from './model.ts'
@@ -192,6 +195,7 @@ function Result({
   )
 }
 function App() {
+  const [cases, save] = useState<Dossier[]>([])
   const [note, setNote] = useState('')
   const [items, setItems] = useState<Item[]>([])
   const [entries, setEntries] = useState<Entry[]>([])
@@ -213,7 +217,14 @@ function App() {
   const item = items[active]
   const current = item?.branches[focus]
   function reset(next = '') {
-    if ((acts.length || note) && !window.confirm('清空本页案情和已选答案？')) return
+    if (
+      (acts.length || entries.length || cases.length || note) &&
+      !window.confirm(
+        next ? '替换当前案情和答案，保留对照方案？' : '清空本页案情、对照方案和已选答案？',
+      )
+    )
+      return
+    if (!next) save([])
     setNote(next)
     setItems([])
     setEntries([])
@@ -254,7 +265,16 @@ function App() {
     select(0)
     setFocus(0)
   }
-  const views = ['案件分析', '法条索引', '路径与日期', '案卷与文书', 'AI 追问', '教学练习']
+  const views = [
+    '案件分析',
+    '法条索引',
+    '路径与日期',
+    '案卷与文书',
+    'AI 追问',
+    '教学练习',
+    '推演对照',
+    'English',
+  ]
   return (
     <>
       <header>
@@ -306,8 +326,13 @@ function App() {
             <circle cx="226" cy="42" r="19" fill="#e4bb7b" />
           </svg>
         </section>
-        {view === views[2] ? (
+        {view === views[6] ? (
+          <Lab cases={cases} drop={(index) => save(cases.filter((_, i) => i !== index))} />
+        ) : view === views[7] ? (
+          <English />
+        ) : view === views[2] ? (
           <Workspace
+            note={note}
             items={items}
             entries={entries}
             change={(es) => {
@@ -334,6 +359,7 @@ function App() {
               setView('案件分析')
             }}
             replace={(d) => {
+              save([])
               setItems(d.items)
               setEntries(d.entries)
               setNote(d.note)
@@ -499,10 +525,22 @@ function App() {
                 <small>03　复议前置初筛</small>
                 <div className="heading">
                   <h2>{acts.length ? '逐项分析' : '等待添加行为'}</h2>
+                  <button
+                    disabled={!items.length || cases.length >= 3}
+                    onClick={() => save([...cases, structuredClone({ note, items, entries })])}
+                  >
+                    保留对照
+                  </button>
                   <button aria-pressed={detail} onClick={() => toggle(!detail)}>
                     {detail ? '收起推理' : '显示推理'}
                   </button>
                 </div>
+                {cases.length > 0 && (
+                  <div className="cue" role="status">
+                    已保留 {cases.length} / 3 份方案。
+                    <button onClick={() => setView('推演对照')}>比较整案</button>
+                  </div>
+                )}
                 <div className="printOnly">
                   问津 · Wayfinder　|　规则核校 {reviewed}　|　含结构化选项与参考日期，请妥善保管
                 </div>
@@ -574,3 +612,13 @@ function App() {
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)
+
+if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+  const manifest = document.createElement('link')
+  manifest.rel = 'manifest'
+  manifest.href = './manifest.webmanifest'
+  document.head.append(manifest)
+  navigator.serviceWorker
+    .register('./sw.js')
+    .catch(() => console.warn('Offline installation unavailable'))
+}

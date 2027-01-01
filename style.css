@@ -523,3 +523,35 @@ input::placeholder {
     break-after: avoid;
   }
 }
+.cases {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
+  gap: 20px;
+}
+.cases section,
+.network > div,
+.heading > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+blockquote {
+  border-left: 3px solid var(--teal);
+  padding-left: 14px;
+  margin-inline: 0;
+  white-space: pre-wrap;
+}
+.heading {
+  flex-wrap: wrap;
+}
+:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+@media (min-width: 1000px) {
+  nav button {
+    padding-inline: 7px;
+  }
+  header {
+    gap: 8px;
+  }
+}

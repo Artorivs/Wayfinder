@@ -141,3 +141,32 @@ console.log(
 )
 assert.ok(gate(act, [...set, event('2026-08-01')]))
 assert.ok(gate(act, [...set, event('2026-08-03', '复议受理')]))
+import { simulate, scenarios } from './simulation.ts'
+import { matches, routeModel } from './privacy.ts'
+for (const stage of Object.keys(scenarios)) {
+  assert.equal(simulate(stage, '2026-08-01', false).end, undefined)
+  for (const d of ['2026-06-30', '2027-02-29', '2027-12-31', ''])
+    assert.ok(simulate(stage, d, true).warning)
+}
+assert.equal(simulate('ordinary', '2026-08-02', true).end, '2026-10-08')
+assert.equal(simulate('simple', '2026-08-02', true).end, '2026-09-01')
+for (const stage of ['uphold', 'change', 'reject', 'late'])
+  assert.equal(simulate(stage, '2026-09-16', true).end, '2026-10-08')
+assert.equal(simulate('direct', '2026-09-17', true).end, '2027-03-17')
+assert.ok(simulate('direct', '2026-08-31', true).warning)
+assert.ok(gate(later, [...set, event('2026-08-01', '签收或拒收')]))
+assert.ok(gate(later, [...set, event('2026-08-03', '签收或拒收'), event('2026-08-04', '电子到达')]))
+assert.ok(gate(later, [event('2026-08-03', '知悉'), event('2026-08-04', '知悉')]))
+assert.deepEqual(matches('扣押和处罚', [['penalty'], ['force', 'penalty']]), ['force', 'penalty'])
+assert.deepEqual(matches('扣押', [['permit']]), [])
+assert.equal(
+  routeModel('扣押和处罚', 'a', 'b', 'http://localhost/v1/chat/completions', 2).model,
+  'a',
+)
+assert.equal(
+  routeModel('扣押和处罚', 'a', 'b', 'https://example.org/v1/chat/completions', 2).model,
+  'b',
+)
+globalThis.fetch = async () => new Response('a'.repeat(64001))
+await assert.rejects(() => run('m', 'different input'), /回复过长/)
+console.log('Simulations, mixed service, local routing, topic comparison and size limits passed')

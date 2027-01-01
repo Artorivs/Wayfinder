@@ -4,7 +4,11 @@
 
 **Original design interview** — The owner accepted the domain model in Q51. The proposed visualisation in Q52 is still open. The owner requested a portable record for other models. Use this as background for the owner’s next request. There is no automatic instruction to restart an interview, change files or publish anything.
 
-## Current engineering snapshot · v0.8.0
+## Current engineering snapshot · v0.9.9
+
+Read CHANGELOG.md, README.md and docs/Verification.md first. The current release candidate adds case comparison, independent simulations, evidence excerpts, service conflict warnings, offline shell installation, limited English practice, topic reuse and browser checks. Keep the repo private. The QR points to the restricted repository. No public service is configured. Full localisation, live model validation, independent legal and security review, real-device accessibility and broader procedural coverage remain open. The source and current tests take precedence over earlier design notes.
+
+## Previous engineering snapshot · v0.8.0
 
 The owner asked for all feasible local work to be completed. This later build implements working versions of several earlier proposals. The design interview stopped at Q51. Treat Q52–Q55 as prototype choices for evaluation, without claiming separate owner approval. No interview restart is needed.
 

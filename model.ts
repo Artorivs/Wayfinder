@@ -30,6 +30,7 @@ export type Entry = {
   date: string
   label: string
   links: string[]
+  passage?: string
   disputed: boolean
 }
 export type Dossier = { note: string; items: Item[]; entries: Entry[] }
@@ -56,20 +57,37 @@ export function branch(item: Item, topic: string) {
     method: '',
   }
 }
-export function disputed(item: Item, entries: Entry[]) {
+export function conflicts(item: Item, entries: Entry[]) {
   const linked = entries.filter((e) => e.links.includes(item.id))
-  const dates = new Set(linked.filter((e) => e.kind === '决定作出' && e.date).map((e) => e.date))
-  const statusConflict = linked.some(
-    (e) =>
-      (e.kind === '复议受理' && item.proceeding !== '复议已受理且进行中') ||
-      (e.kind === '起诉受理' && item.proceeding !== '法院已受理'),
+  const reasons: string[] = []
+  const dates = (k: string) => [
+    ...new Set(linked.filter((e) => e.kind === k && e.date).map((e) => e.date)),
+  ]
+  const made = dates('决定作出')
+  for (const kind of ['决定作出', '签收或拒收', '电子到达', '知悉', '复议受理', '起诉受理']) {
+    const list = dates(kind)
+    if (list.length > 1) reasons.push(kind + '存在多个日期，请区分重复送达与记载错误')
+    if (
+      ['签收或拒收', '电子到达', '知悉'].includes(kind) &&
+      made.some((d) => list.some((day) => day < d))
+    )
+      reasons.push(kind + '早于决定作出')
+  }
+  if (dates('电子到达').some((d) => dates('签收或拒收').some((day) => d !== day)))
+    reasons.push('电子与纸质送达日期不同，须核实效力')
+  if (
+    linked.some(
+      (e) =>
+        (e.kind === '复议受理' && item.proceeding !== '复议已受理且进行中') ||
+        (e.kind === '起诉受理' && item.proceeding !== '法院已受理'),
+    )
   )
-  return (
-    dates.size > 1 ||
-    statusConflict ||
-    item.conflict ||
-    entries.some((e) => e.links.includes(item.id) && e.disputed)
-  )
+    reasons.push('受理记录与程序状态不符或尚未核实')
+  if (item.conflict || linked.some((e) => e.disputed)) reasons.push('用户标记了争议')
+  return reasons
+}
+export function disputed(item: Item, entries: Entry[]) {
+  return conflicts(item, entries).length > 0
 }
 export function gate(i: Item, entries: Entry[]) {
   if (disputed(i, entries)) return '材料有冲突，核对来源与日期'
@@ -159,7 +177,19 @@ export function period(i: Item, entries: Entry[]): Period {
   if (made[0]! < '2026-07-01' || made[0]! > start || dates('知悉').some((d) => d !== start))
     return { warning: '存在旧案、日期冲突或不同知悉日，需单独核查。' }
   if (!i.clear) return { warning: '请先核实告知、起算依据与特殊情形。' }
-  const nominal = addDays(start, 60)
+  return until(start, 60)
+}
+export function until(start: string, span: number | 'sixMonths'): Period {
+  if (!validDate(start) || start < '2026-07-01' || start > '2027-12-31')
+    return { warning: '起算事件超出日历或日期无效。' }
+  let nominal: string
+  if (span === 'sixMonths') {
+    const d = new Date(start)
+    const day = d.getUTCDate()
+    d.setUTCMonth(d.getUTCMonth() + 6)
+    if (d.getUTCDate() !== day) return { warning: '目标月份无对应日，请单独核实月末规则。' }
+    nominal = d.toISOString().slice(0, 10)
+  } else nominal = addDays(start, span)
   if (nominal > '2027-12-31') return { warning: '届满日期超出已核对日历。' }
   let end = nominal
   while (!workday(end)) {
@@ -210,12 +240,16 @@ export function validate(data: Dossier) {
   for (const e of data.entries)
     if (
       !str(e.id) ||
+      !e.id ||
+      (e.passage !== undefined && !str(e.passage, 300)) ||
       !kinds.includes(e.kind) ||
       !str(e.label) ||
       !str(e.date) ||
       (e.date && !validDate(e.date)) ||
       typeof e.disputed !== 'boolean' ||
       !Array.isArray(e.links) ||
+      !e.links.length ||
+      new Set(e.links).size !== e.links.length ||
       e.links.some((l) => !ids.has(l))
     )
       throw Error('Invalid entry')

@@ -1,0 +1,14 @@
+{
+ "name":"问津 · Wayfinder",
+ "short_name":"问津",
+ "lang":"zh-CN",
+ "start_url":"./Wayfinder.html",
+ "scope":"./",
+ "display":"standalone",
+ "theme_color":"#105f5d",
+ "background_color":"#f4f5f0",
+ "icons":[
+ {"src":"./icon192.png","sizes":"192x192","type":"image/png"},
+ {"src":"./icon512.png","sizes":"512x512","type":"image/png"}
+ ]
+}

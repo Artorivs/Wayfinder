@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     btn('还需确认作出时间')
     check('答对 1')
     shot('learn')
-    for tab in ['案件分析','法条索引','路径与日期','教学练习','案卷与文书','AI 追问']:
+    for tab in ['案件分析','法条索引','路径与日期','教学练习','案卷与文书','AI 追问','推演对照','English']:
         btn(tab)
         for width in [360,1200]:
             p.set_viewport_size({'width':width,'height':900})

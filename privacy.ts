@@ -25,7 +25,9 @@ export async function seal(data: Dossier, password: string) {
     await key(password, salt),
     enc.encode(JSON.stringify(validate(data))),
   )
-  return new Blob([version, salt, iv, ciphertext])
+  const file = new Blob([version, salt, iv, ciphertext])
+  if (file.size > 2_000_000) throw Error('案卷过大')
+  return file
 }
 export async function restore(file: Blob, password: string) {
   if (file.size > 2_000_000) throw Error('文件过大')
@@ -112,7 +114,22 @@ export async function assist(
     }),
   })
   if (!response.ok) throw Error('请求失败')
-  const raw = (await response.json()).choices[0].message.content
+  const reader = response.body?.getReader()
+  if (!reader) throw Error('空回复')
+  const decoder = new TextDecoder()
+  let text = '',
+    received = 0
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    received += value.byteLength
+    if (received > 64000) {
+      await reader.cancel()
+      throw Error('回复过长')
+    }
+    text += decoder.decode(value, { stream: true })
+  }
+  const raw = JSON.parse(text + decoder.decode()).choices[0].message.content
   if (typeof raw !== 'string' || raw.length > 6000) throw Error('无效回复')
   const data = JSON.parse(raw)
   if (!Array.isArray(data.topics) || !Array.isArray(data.questions)) throw Error('无效回复')
@@ -134,4 +151,35 @@ export async function assist(
   if (cache.size >= 12) cache.clear()
   cache.set(key, hint)
   return { hint, hit: false }
+}
+
+// Retain only topic codes, never an earlier narrative or a generated answer.
+export function matches(s: string, history: string[][]) {
+  const tags = suggest(s)
+  if (!tags.length) return []
+  const scores = history.map((row) => ({
+    row,
+    score: row.filter((t) => tags.includes(t)).length / new Set([...row, ...tags]).size,
+  }))
+  const best = scores.sort((a, b) => b.score - a.score)[0]
+  return best && best.score >= 0.5 ? best.row.filter((t) => tags.includes(t)) : []
+}
+export function routeModel(
+  s: string,
+  basic: string,
+  advanced: string,
+  url: string,
+  cores: number,
+  memory?: number,
+) {
+  const selected = selectModel(s, basic, advanced)
+  let local = false
+  try {
+    local = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(endpoint(url)).hostname)
+  } catch {}
+  const conserve =
+    local &&
+    selected.complex &&
+    ((cores > 0 && cores <= 4) || (memory !== undefined && memory <= 4))
+  return { ...selected, conserve, model: conserve ? basic.trim() : selected.model }
 }

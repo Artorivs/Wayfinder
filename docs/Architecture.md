@@ -18,7 +18,7 @@ A browser renders an interview and a linked set of case records in memory. The s
 | Dossier | note, items, entries | Narrative length is capped at 12,000 characters |
 | Item | id, branches, chosen, identified, conflict, method, proceeding, clear | One identity, several possible classifications. A negative chosen index suspends a definitive result |
 | Act | topic, answers | Legacy type name for one interview branch. The enclosing Item represents the possible act |
-| Entry | id, kind, date, label, links, disputed | A dated or undated fact, procedural event, relationship or evidence record may link to multiple items |
+| Entry | id, kind, date, label, optional passage, links, disputed | A dated or undated fact, procedural event, relationship or evidence record may link to multiple items |
 | Question | title, hint, options, basis | Each choice points to a question or a finding. Explicit uncertainty has the value −1 |
 | Finding | status, reason, basis | A limited finding cannot establish that direct litigation is available |
 | Period | warning or start, nominal, end | A blocked calculation contains no final date |
@@ -41,4 +41,11 @@ There is no general time-bar test. Special laws, omitted notices, disputed knowl
 
 AI assisted source discovery, rule drafting, TypeScript and Python implementation, test generation, error diagnosis, documentation and screenshot workflows. A human submitting coursework should review every rule, reproduce the tests, explain the design and follow the institution's attribution requirements. No human legal sign-off is claimed.
 
-The optional runtime adapter selects a complex model for long, multi-topic or conflict-indicating excerpts when configured. It makes no estimate of hardware capacity. The session cache holds up to 12 exact matches scoped by endpoint, model, review date, prompt revision and excerpt. Similar stories only reuse the local question structure. No embeddings, persistent cross-case model history or automatic provider escalation are active.
+The optional runtime adapter selects a complex model for long, multi-topic or conflict-indicating excerpts when configured. On loopback endpoints a conservative heuristic prefers the basic model on browsers reporting at most four logical cores or at most 4 GB of device memory. Users can override this. Browser capacity may differ from server capacity. The session cache holds up to 12 exact matches scoped by endpoint, model, review date, prompt revision and excerpt. A separate history of up to 12 topic sets ranks similar prompts by Jaccard overlap. At 0.5 or above it suggests only canonical questions for shared topics. No embeddings, persistent cross-case model history or automatic provider escalation are active.
+
+
+## Comparisons and temporal assumptions
+
+Comparison snapshots are deep copies of the current case, limited to three and excluded from exports. The separate procedure simulator never infers that a lawsuit is available. It uses a fresh trigger after each stage change. Six calendar months without a corresponding day require individual review. The calendar has a fixed end and excludes local variations.
+
+Entries can carry up to 300 characters of quoted text. An exact match locates the first line in the current narrative if unique. Editing the narrative recalculates the match. Original files, OCR quality, legal effect and authenticity remain for human verification. Candidate dates are grouped per act. Different delivery dates can reflect multiple valid service attempts and pause screening until reviewed.

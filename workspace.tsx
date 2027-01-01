@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { topics, sources } from './rules.ts'
 import { evaluate, labels } from './engine.ts'
-import { gate, period, methods, kinds, uuid, route } from './model.ts'
+import { conflicts, gate, period, methods, kinds, uuid, route } from './model.ts'
 import type { Item, Entry } from './model.ts'
 
 export function Path({ item, entries }: { item: Item; entries: Entry[] }) {
@@ -101,18 +101,21 @@ export function References() {
 }
 
 export function Workspace({
+  note,
   items,
   entries,
   change,
   update,
   edit,
 }: {
+  note: string
   items: Item[]
   entries: Entry[]
   change: (es: Entry[]) => void
   update: (i: number, p: Partial<Item>) => void
   edit: (i: number) => void
 }) {
+  const [highlight, highlightEntry] = useState('')
   const [tab, setTab] = useState(0)
   const blank = (): Entry => ({
     kind: kinds[0]!,
@@ -128,6 +131,7 @@ export function Workspace({
       return
     change([...entries.filter((e) => e.id !== draft.id), draft])
     set(blank())
+    highlightEntry('')
   }
   const sorted = [...entries].sort((a, b) => (a.date || '~').localeCompare(b.date || '~'))
   return (
@@ -178,6 +182,16 @@ export function Workspace({
                     onChange={(e) => set({ ...draft, label: e.target.value })}
                   />
                 </label>
+                <label>
+                  原文摘录（可选，最多 300 字）
+                  <textarea
+                    value={draft.passage ?? ''}
+                    maxLength={300}
+                    onChange={(e) => set({ ...draft, passage: e.target.value })}
+                    placeholder="用简述记录文书名称、页码和待证事实。粘贴对应原文以核对案情。"
+                  />
+                </label>
+                {draft.passage && <p role="status">{locate(note, draft.passage)}</p>}
                 <p>关联行为，可多选。添加材料不会自动增加行为数量。</p>
                 {items.map((item, i) => (
                   <button
@@ -206,7 +220,14 @@ export function Workspace({
                 <button className="solid" onClick={save} disabled={!draft.links.length}>
                   保存记录
                 </button>
-                <button onClick={() => set(blank())}>重置表单</button>
+                <button
+                  onClick={() => {
+                    set(blank())
+                    highlightEntry('')
+                  }}
+                >
+                  重置表单
+                </button>
               </article>
               <article>
                 <h2>事件顺序</h2>
@@ -217,6 +238,13 @@ export function Workspace({
                       {e.date || '日期未明'} · {e.kind} {e.disputed ? ' · 有争议' : ''}
                     </small>
                     <div>{e.label}</div>
+                    {e.passage && (
+                      <blockquote>
+                        {e.passage}
+                        <br />
+                        <small>{locate(note, e.passage)}</small>
+                      </blockquote>
+                    )}
                     <p>
                       关联行为{' '}
                       {items
@@ -230,6 +258,7 @@ export function Workspace({
                         if (confirm('移除这条记录？')) {
                           change(entries.filter((x) => x.id !== e.id))
                           set(blank())
+                          highlightEntry('')
                         }
                       }}
                     >
@@ -240,108 +269,154 @@ export function Workspace({
               </article>
             </div>
           )}
-          {items.map((a, i) => (
-            <article key={a.id}>
-              <div className="heading">
-                <h2>
-                  {a.identified ? '行为' : '待核事项'} {i + 1} ·{' '}
-                  {a.branches.map((x) => topics[x.topic]!.name).join(' / ')}
-                </h2>
-                <button onClick={() => edit(i)}>返回作答</button>
-              </div>
-              {tab === 0 && (
-                <div className="network">
-                  <div>
-                    <small>事实与材料</small>
-                    {!entries.some((e) => e.links.includes(a.id)) && <p>尚未关联</p>}
-                    {sorted
-                      .filter((e) => e.links.includes(a.id))
-                      .map((e) => (
-                        <p key={e.id}>
-                          {e.kind} · {e.label || e.date || '无说明'} {e.disputed ? '（待核）' : ''}
+          {tab === 0 && entries.length > 0 && (
+            <article>
+              <h2>按材料查看关联行为</h2>
+              <button aria-pressed={!highlight} onClick={() => highlightEntry('')}>
+                全部行为
+              </button>
+              {sorted.map((e, i) => (
+                <button
+                  key={e.id}
+                  aria-pressed={e.id === highlight}
+                  onClick={() => highlightEntry(e.id)}
+                >
+                  {i + 1} · {e.label || e.kind}（{e.links.length} 项）
+                </button>
+              ))}
+            </article>
+          )}
+          {items.map((a, i) =>
+            tab === 0 &&
+            highlight &&
+            !entries.find((e) => e.id === highlight)?.links.includes(a.id) ? null : (
+              <article key={a.id}>
+                <div className="heading">
+                  <h2>
+                    {a.identified ? '行为' : '待核事项'} {i + 1} ·{' '}
+                    {a.branches.map((x) => topics[x.topic]!.name).join(' / ')}
+                  </h2>
+                  <button onClick={() => edit(i)}>返回作答</button>
+                </div>
+                {conflicts(a, entries).map((msg) => (
+                  <p key={msg} className="cue">
+                    {msg}
+                  </p>
+                ))}
+                {tab === 0 && (
+                  <div className="network">
+                    <div>
+                      <small>事实与材料</small>
+                      {!entries.some((e) => e.links.includes(a.id)) && <p>尚未关联</p>}
+                      {sorted
+                        .filter((e) => e.links.includes(a.id))
+                        .map((e) => (
+                          <details key={e.id} open={e.id === highlight}>
+                            <summary>
+                              {e.kind} · {e.label || e.date || '无说明'}{' '}
+                              {e.disputed ? '（待核）' : ''}
+                            </summary>
+                            {e.passage && (
+                              <p>
+                                {e.passage}
+                                <br />
+                                {locate(note, e.passage)}
+                              </p>
+                            )}
+                            <button
+                              onClick={() => {
+                                set(e)
+                                document
+                                  .querySelector('main select')
+                                  ?.scrollIntoView({ block: 'center' })
+                              }}
+                            >
+                              核对这条记录
+                            </button>
+                          </details>
+                        ))}
+                    </div>
+                    <div>
+                      <small>可能的定性</small>
+                      {a.branches.map((b, j) => (
+                        <p key={j}>
+                          {a.chosen === j ? '当前' : '假设'} · {topics[b.topic]!.name}
                         </p>
                       ))}
+                    </div>
+                    <div>
+                      <small>核对结果</small>
+                      <p>{gate(a, entries) || labels[evaluate(a.branches[a.chosen]!).status]}</p>
+                    </div>
                   </div>
-                  <div>
-                    <small>可能的定性</small>
+                )}
+                {tab === 1 && (
+                  <>
+                    <label>
+                      同一行为的程序状态
+                      <select
+                        value={a.proceeding}
+                        onChange={(e) => update(i, { proceeding: e.target.value, clear: false })}
+                      >
+                        <option value="">尚待核实</option>
+                        {['尚未受理', '复议已受理且进行中', '法院已受理'].map((s) => (
+                          <option key={s}>{s}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <Path item={a} entries={entries} />
+                    <ExportPath item={a} entries={entries} index={i} />
                     {a.branches.map((b, j) => (
-                      <p key={j}>
-                        {a.chosen === j ? '当前' : '假设'} · {topics[b.topic]!.name}
-                      </p>
+                      <details key={j}>
+                        <summary>{topics[b.topic]!.name} · 假设此定性成立</summary>
+                        <p>{evaluate(b).reason}</p>
+                        <p>材料：{topics[b.topic]!.materials}</p>
+                      </details>
                     ))}
-                  </div>
-                  <div>
-                    <small>核对结果</small>
-                    <p>{gate(a, entries) || labels[evaluate(a.branches[a.chosen]!).status]}</p>
-                  </div>
-                </div>
-              )}
-              {tab === 1 && (
-                <>
-                  <label>
-                    同一行为的程序状态
-                    <select
-                      value={a.proceeding}
-                      onChange={(e) => update(i, { proceeding: e.target.value, clear: false })}
-                    >
-                      <option value="">尚待核实</option>
-                      {['尚未受理', '复议已受理且进行中', '法院已受理'].map((s) => (
-                        <option key={s}>{s}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <Path item={a} entries={entries} />
-                  <ExportPath item={a} entries={entries} index={i} />
-                  {a.branches.map((b, j) => (
-                    <details key={j}>
-                      <summary>{topics[b.topic]!.name} · 假设此定性成立</summary>
-                      <p>{evaluate(b).reason}</p>
-                      <p>材料：{topics[b.topic]!.materials}</p>
-                    </details>
-                  ))}
-                  <p>
-                    依据《行政复议法》第10、22、23、29条。未核实程序状态前，路径仅供假设比较。两个以上行政行为应分别申请复议。
-                  </p>
-                  <Authorities />
-                </>
-              )}
-              {tab === 2 && (
-                <>
-                  <p>
-                    仅支持 2026 年 7
-                    月起普通行政处罚首次申请复议。先选“救济路径”核实程序状态，登记决定作出日期。事后作出的，另登记对应送达事件。履职、公告、补充告知等情形请另核。
-                  </p>
-                  <label>
-                    起算情形
-                    <select
-                      value={a.method}
-                      onChange={(e) => update(i, { method: e.target.value, clear: false })}
-                    >
-                      <option value="">尚待核实</option>
-                      {Object.keys(methods).map((s) => (
-                        <option key={s}>{s}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={a.clear}
-                      onChange={(e) => update(i, { clear: e.target.checked })}
-                    />{' '}
-                    已核实复议权利、机关及期限告知完整，起算无争议，适用一般 60
-                    日，无更长期限、障碍、扣除、特别规定或地方假期。
-                  </label>
-                  <Estimate item={a} entries={entries} />
-                  <p>
-                    仅按全国节假日及调休估算至 2027
-                    年底。起算日不计入期间。若存在其他知悉证据、未完整告知或诉讼扣除情形，切勿套用。
-                  </p>
-                  <References />
-                </>
-              )}
-            </article>
-          ))}
+                    <p>
+                      依据《行政复议法》第10、22、23、29条。未核实程序状态前，路径仅供假设比较。两个以上行政行为应分别申请复议。
+                    </p>
+                    <Authorities />
+                  </>
+                )}
+                {tab === 2 && (
+                  <>
+                    <p>
+                      仅支持 2026 年 7
+                      月起普通行政处罚首次申请复议。先选“救济路径”核实程序状态，登记决定作出日期。事后作出的，另登记对应送达事件。履职、公告、补充告知等情形请另核。
+                    </p>
+                    <label>
+                      起算情形
+                      <select
+                        value={a.method}
+                        onChange={(e) => update(i, { method: e.target.value, clear: false })}
+                      >
+                        <option value="">尚待核实</option>
+                        {Object.keys(methods).map((s) => (
+                          <option key={s}>{s}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={a.clear}
+                        onChange={(e) => update(i, { clear: e.target.checked })}
+                      />{' '}
+                      已核实复议权利、机关及期限告知完整，起算无争议，适用一般 60
+                      日，无更长期限、障碍、扣除、特别规定或地方假期。
+                    </label>
+                    <Estimate item={a} entries={entries} />
+                    <p>
+                      仅按全国节假日及调休估算至 2027
+                      年底。起算日不计入期间。若存在其他知悉证据、未完整告知或诉讼扣除情形，切勿套用。
+                    </p>
+                    <References />
+                  </>
+                )}
+              </article>
+            ),
+          )}
         </>
       )}
     </>
@@ -413,4 +488,11 @@ function ExportPath({ item, entries, index }: { item: Item; entries: Entry[]; in
       <span role="status">{error}</span>
     </div>
   )
+}
+
+function locate(note: string, passage: string) {
+  const start = note.indexOf(passage)
+  if (start < 0) return '当前案情未匹配，请核对原件或修订后的描述。'
+  if (note.indexOf(passage, start + 1) >= 0) return '案情中有多处相同文字，请增加上下文。'
+  return '匹配案情第 ' + note.slice(0, start).split('\n').length + ' 行，仍须核实原件。'
 }
