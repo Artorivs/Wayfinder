@@ -1,4 +1,20 @@
-# Verification record · 0.9.9
+# Verification record · 1.1.0
+
+## Review for this release
+
+- Wording changed. Every question kept its id, option order and target, so all 85 paths still reach the same finding. Tests reject specialist terms in questions, answers and reasons, and reject merged answers with different targets.
+- The time limits now shown to users were checked on 1 January 2027 against Article 42 of the [Administrative Licensing Law](https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250306_1958906.html) and Article 33 of the [Regulations on Open Government Information](https://www.gov.cn/zhengce/content/2019-04/15/content_5382991.htm). Both allow extensions, which the question mentions.
+- Chromium 159 passed the interface, date form, archive, comparison, offline and accessibility checks. Opening index.html leads to the app. Firefox and WebKit run in the CI workflow.
+- No usability test with laypeople has been done. Plain wording is a design judgement, not a measured result.
+
+## Review for 1.0.0
+
+- On 1 January 2027 the encoded rules were compared again with the official Chinese texts of the Reconsideration Law (Articles 11, 20–29, 34, 62 and 88), the implementing regulation (Articles 23–26, 30 and 31), the 2026 SPC interpretation (Articles 2–7) and both holiday notices. No discrepancy was found in the provisions used. The pages for the Administrative Litigation, Penalty and Compulsory Enforcement Laws could not be retrieved in this review, so those citations rest on the earlier check. This was an AI-assisted comparison, not a legal sign-off.
+- Cases for interview questions Q51 to Q55 run in verify.mjs, covering renamed and withdrawn classifications, route wording, differing dates, isolated conflicts and a corrected service date.
+- The accessibility scan covers eight views in light and dark themes with no reported violations. Chromium 159 passed the interface, archive, comparison, offline reload and discard-confirmation checks. Firefox and WebKit run in the CI workflow.
+- The optional PDF and image extraction, live AI providers and the Lean file were not exercised again. Their code is unchanged, apart from wider masking of mobile numbers before an AI request.
+
+The sections below were first recorded for earlier builds. Their automated checks were rerun except where noted above.
 
 The review covers selected provisions of the [Administrative Reconsideration Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_70518816df484be18f6b38fa295750bb.html) and [implementing regulation](https://xzfy.moj.gov.cn/c/2026-05-13/523605.shtml). Treat the Chinese texts as authoritative. Check other laws and administrative regulations under Article 23(1)(5) separately.
 
@@ -44,4 +60,4 @@ The simulator withholds dates before confirmation or outside July 2026 through D
 
 Run node impact.mjs after updating any law or rule. The baseline covers 85 paths, seven exercises and four implementation files. A source metadata change conservatively flags every path citing that instrument. Inspect the affected cases, check the official text and effective date, update the expected tests, then run node impact.mjs --record and review the diff. A change to an external page alone is invisible until a maintainer updates the repository. Earlier-law selection is outside scope.
 
-The cross-browser test passed in Chromium 158, Firefox 153 and Playwright WebKit 26.5 with HTTP requests blocked. It includes keyboard selection, two case snapshots, a stage change, an English question, a passage lookup and mobile widths. Playwright WebKit is a proxy for engine compatibility. Physical Safari devices and assistive technologies require separate testing. Chromium also passed an offline reload with an empty case after the service worker cached only four assets. The workflow has been prepared for CI. Local results are independent of hosted CI status.
+The cross-browser test passed in Chromium 158, Firefox 153 and Playwright WebKit 26.5 with HTTP requests blocked. It includes keyboard selection, two case snapshots, a stage change, an English question, a passage lookup and mobile widths. The same engines are rerun in CI for each push. Playwright WebKit is a proxy for engine compatibility. Physical Safari devices and assistive technologies require separate testing. Chromium also passed an offline reload with an empty case after the service worker cached only four assets.

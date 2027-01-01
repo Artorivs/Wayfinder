@@ -1,115 +1,117 @@
 import React, { useState } from 'react'
-import { choose, evaluate } from './engine.ts'
+import { choices, choose, evaluate } from './engine.ts'
 import type { Act } from './engine.ts'
 import { sources, topics } from './rules.ts'
 const names: Record<string, string> = {
-  penalty: 'Penalty',
-  force: 'Compulsory measure or enforcement',
-  info: 'Government information',
-  duty: 'Statutory duty',
-  permit: 'Licence',
-  taking: 'Expropriation or requisition',
-  resource: 'Natural resource rights',
+  penalty: 'A fine or other penalty',
+  force: 'Property seized, sealed or demolished',
+  permit: 'A licence or permit',
+  duty: 'I applied and nothing was done',
+  info: 'A request for government information',
+  taking: 'Land taken or demolition',
+  resource: 'Who owns or may use land or forest',
 }
 export const copy: Record<string, string[]> = {
   issued: [
-    'When was the penalty decision made? Check the decision itself. Delivery or payment on site is insufficient.',
-    'On the spot',
-    'Later',
-    'Only a seizure or sealing order',
+    'Was the penalty decided on the spot? On-the-spot decisions often have 当场 or 简易程序 in the title.',
+    'Yes, decided on the spot',
+    'No, decided later',
+    'No penalty decision, only a seizure or sealing notice',
   ],
   reply: [
-    'How did the authority respond?',
-    'Full or partial refusal to disclose',
-    'No records found after search',
-    'No reply yet',
-    'Express refusal to accept the request',
-    'Other response',
+    'How did the authority reply?',
+    'It refused to disclose all or part of it',
+    'It said no such record exists',
+    'No reply at all',
+    'It refused to accept the request',
+    'Something else',
   ],
   grounds: [
-    'Does the refusal rely on Articles 14–16 of the government information disclosure regulations?',
-    'Yes',
-    'Another basis',
+    'What reason was given? The reply often cites Article 14, 15 or 16.',
+    'Secrecy, privacy, security or internal documents',
+    'Another reason, or none',
   ],
   licence: [
-    'What happened to the licence application?',
-    'Licence expressly denied',
-    'Application expressly rejected at intake',
-    'No response',
-    'Another licensing decision',
+    'What happened to your application?',
+    'Refused',
+    'Not accepted',
+    'No reply at all',
+    'Something else, such as withdrawal or change',
   ],
   application: [
-    'What did you ask the responsible authority to do?',
-    'Issue a licence',
-    'Disclose information',
-    'Protect lawful rights',
-    'Provide social security benefits',
-    'No request filed',
+    'What did you apply for?',
+    'A licence or permit',
+    'Government information',
+    'Protection of my person or property',
+    'Social security or benefits',
+    'I have not applied yet',
     'Something else',
   ],
   performance: [
-    'How did the authority respond?',
-    'No acceptance or no reply',
-    'No actual performance',
-    'Express refusal to accept',
-    'Express refusal to perform',
-    'Partial performance',
+    'What did the authority do?',
+    'Neither accepted it nor replied',
+    'Replied but did nothing',
+    'Refused to accept it',
+    'Refused to act',
+    'Did only part of it',
   ],
   silence: [
-    'Has the time for performance expired? Check receipt, supplements and extensions first.',
-    'No acceptance within the prescribed period',
-    'Accepted but reply overdue',
-    'Duty due and unperformed',
-    'Still within time',
-    'Disputed duty or timing',
+    'Has the time limit passed? Usually 20 working days for information requests and licences, otherwise usually 60 days.',
+    'Yes',
+    'Yes',
+    'Yes',
+    'Not yet',
+    'Unclear, or the authority says it is not responsible',
   ],
   seizure: [
-    'What does the document record?',
-    'Sealing, seizure or freezing',
-    'Compulsory enforcement decision',
-    'Confiscation as a penalty',
-    'On-site action only',
+    'What does the document say?',
+    'Seizure, sealing or freezing',
+    'Enforcement or forced demolition',
+    'Confiscation',
+    'I was given no document',
   ],
   acquisition: [
-    'Which act do you challenge?',
-    'Expropriation or requisition',
-    'Compensation decision',
-    'Compensation agreement',
-    'Separate title determination',
+    'What do you disagree with?',
+    'The decision to take the property',
+    'The compensation decision',
+    'The compensation agreement',
+    'A decision on who owns the land or forest',
   ],
   resource: [
-    'Is there a decision confirming ownership or use rights over natural resources?',
+    'Did an authority decide who owns or may use the land, forest or similar?',
     'Yes',
-    'Another natural resources decision',
+    'No, it was another decision',
   ],
   existing: [
-    'Does it allegedly infringe ownership or use rights previously acquired by law?',
-    'Yes',
-    'First acquisition only',
-    'Prior right disputed',
+    'Did you already lawfully hold this right?',
+    'Yes, and the decision affects it',
+    'No, this is my first application',
+    'Earlier ownership is disputed',
   ],
 }
 const statuses = {
-  required: 'Apply for administrative reconsideration first under the provision checked.',
-  limited:
-    'This prerequisite was not triggered. Check other rules before considering a direct court action.',
-  review: 'Further legal review is needed.',
-  unknown: 'More facts are needed.',
+  required: 'Apply for administrative reconsideration (行政复议) first.',
+  limited: 'Reconsideration first is usually not required. Check for special rules before suing.',
+  review: 'Ask someone to check this. You can call 12348, the legal service hotline.',
+  unknown: 'Answer the question above to see the result.',
+}
+// The usual wording would mislead where nothing can be challenged yet.
+const early: Record<string, string> = {
+  pending: 'Wait until the time limit has passed.',
+  noRequest: 'Apply to the authority first and keep proof.',
 }
 export function English() {
   const [act, set] = useState<Act>({ topic: 'penalty', answers: [] })
   const result = evaluate(act)
   return (
     <article lang="en">
-      <small>MAINLAND CHINA · INDEPENDENT PRACTICE</small>
-      <h2>Must I seek administrative reconsideration first?</h2>
+      <h2>Must I apply for administrative reconsideration first?</h2>
       <p>
-        Check one act at a time. This exercise resets when you leave it. The Chinese workspace holds
-        the main case, evidence and timeline. Use fictional facts only. Verify all deadlines
-        immediately.
+        Reconsideration is a free review of a decision by the government or a higher authority. You
+        usually have 60 days to apply, so do not wait. For mainland China only.
       </p>
       <label>
-        Disputed act
+        What happened?
         <select value={act.topic} onChange={(e) => set({ topic: e.target.value, answers: [] })}>
           {Object.keys(topics).map((k) => (
             <option key={k} value={k}>
@@ -118,26 +120,25 @@ export function English() {
           ))}
         </select>
       </label>
-      {result.path.map(({ id, answer, question }, i) => (
+      {result.path.map(({ id, answer }, i) => (
         <fieldset key={id}>
           <legend>{copy[id]![0]}</legend>
-          {question.options.map((_, n) => (
-            <button key={n} aria-pressed={n === answer} onClick={() => set(choose(act, i, n))}>
-              {copy[id]![n + 1]}
+          {choices(copy[id]!.slice(1), answer).map(({ name, i: n, pressed }) => (
+            <button key={n} aria-pressed={pressed} onClick={() => set(choose(act, i, n))}>
+              {name}
             </button>
           ))}
           <button aria-pressed={answer === -1} onClick={() => set(choose(act, i, -1))}>
-            Unsure
+            Not sure
           </button>
         </fieldset>
       ))}
       <div role="status" className="cue">
-        <strong>{statuses[result.status]}</strong>
-        <p lang="zh-CN">{result.reason}</p>
+        <strong>{early[result.id] ?? statuses[result.status]}</strong>
       </div>
       <p>
-        Official Chinese texts open online. Check jurisdiction, procedural status and special
-        legislation separately. This educational exercise provides no individual legal advice.
+        Each decision needs its own application. This is a teaching tool, not legal advice. Answers
+        here are separate from the Chinese pages.
       </p>
       <div className="refs" lang="zh-CN">
         {result.basis.map(([id, a]) => (

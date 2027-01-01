@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     for name in ['chromium', 'firefox', 'webkit']:
         browser = getattr(pw,name).launch(executable_path=os.getenv('CHROMIUM_PATH') if name=='chromium' else None)
-        page = browser.new_page(viewport={'width':1200,'height':900})
+        page = browser.new_page(viewport={'width':1200,'height':900},device_scale_factor=2 if os.getenv('WF_OUTPUT') else 1)
         page.route('http**',lambda route:route.abort())
         page.set_default_timeout(6500)
         errors = []
@@ -18,32 +18,38 @@ with sync_playwright() as pw:
             assert s in page.locator('body').inner_text(),s
         page.keyboard.press('Tab')
         assert page.locator(':focus').count()==1
-        button('＋ 行政处罚').click()
-        button('当场作出').click()
-        button('保留对照').click()
-        button('事后作出').click()
-        button('保留对照').click()
-        button('比较整案').click()
+        button('罚款或其他处罚').click()
+        button('是，当场开的决定书').click()
+        button('更多').click()
+        button('推演对照').click()
+        button('存下当前回答').click()
+        button('问一问').click()
+        button('不是，过后才决定').click()
+        button('推演对照').click()
+        button('存下当前回答').click()
         assert page.locator('.cases section').count()==2
-        page.get_by_label('复议决定书送达日').fill('2026-09-16')
-        page.get_by_label('已核实起算事件').check()
+        page.get_by_label('收到复议决定书的日期').fill('2026-09-16')
+        page.get_by_label('日期没有争议').check()
         check('2026-10-08')
         if name=='chromium' and os.getenv('WF_OUTPUT'):
             page.screenshot(path=Path(os.environ['WF_OUTPUT'])/'lab.png',full_page=True)
-        page.get_by_label('程序情形').select_option('direct')
+        page.get_by_label('现在是哪种情形').select_option('direct')
         assert '2026-10-08' not in page.locator('body').inner_text()
         button('English').click()
-        button('On the spot').focus()
+        button('Yes, decided on the spot').focus()
         page.keyboard.press('Enter')
-        check('Apply for administrative reconsideration first')
-        button('案件分析').click()
-        page.get_by_label('案件描述').fill('第一行\n证据记载某日收到通知')
-        button('路径与日期').click()
+        check('Apply for administrative reconsideration (行政复议) first')
+        button('问一问').click()
+        page.get_by_text('记下经过').click()
+        page.get_by_label('事情经过').fill('第一行\n证据记载某日收到通知')
+        button('期限与材料').click()
+        button('材料').click()
+        page.get_by_text('摘录原文').click()
         page.get_by_label('原文摘录').fill('收到通知')
-        button('保存记录').click()
-        check('匹配案情第 2 行')
+        button('保存').click()
+        check('对应经过第 2 行')
         page.set_viewport_size({'width':360,'height':810})
-        for tab in ['推演对照','English','路径与日期','案件分析']:
+        for tab in ['推演对照','English','期限与材料','问一问']:
             button(tab).click()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),tab
         assert not errors,errors

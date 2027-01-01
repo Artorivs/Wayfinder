@@ -1,6 +1,6 @@
 {
   "name": "wayfinder",
-  "version": "0.9.9",
+  "version": "1.1.0",
   "description": "Offline administrative reconsideration screening for mainland China",
   "scripts": {
     "test": "node test.mjs && node verify.mjs && node impact.mjs",
@@ -11,6 +11,9 @@
   "author": "",
   "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "dependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

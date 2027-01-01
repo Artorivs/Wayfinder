@@ -1,14 +1,16 @@
 # Wayfinder architecture and data dictionary
 
+Terms follow the [glossary](../GLOSSARY.md). Consequential trade-offs are in the [decision records](adr).
+
 A browser renders an interview and a linked set of case records in memory. The same pure evaluation functions power ordinary screening, professional trace inspection, conditional comparisons and the route view. Teaching exercises have isolated state.
 
 ## How information flows
 
-1. The narrative suggests topics using patterns. Optional document extraction returns text for review. Optional AI suggests categories and questions from a separately confirmed excerpt.
-2. The user creates an item for a possible act. Alternative interpretations share that item. Independent acts can have the same topic.
+1. The user picks one of seven plain topics. An optional narrative suggests topics using patterns. Optional document extraction returns text for review. Optional AI suggests categories and questions from a separately confirmed excerpt.
+2. The user creates an item for a possible act. Each later addition asks whether it is another act, another interpretation of the current one, or not yet known. Interpretations share an item and can be withdrawn. An unconfirmed item is kept with its finding withheld. Independent acts can have the same topic.
 3. Each answer advances the question graph. A revised answer removes later answers on that branch. A hypothetical uses a copy.
 4. The gate checks act identity, classification and linked conflicts. Procedural status affects the next steps independently of the underlying screening.
-5. The timeline uses dated records linked to each item. Editing a linked record invalidates that item's exception confirmation. Unrelated entries preserve it.
+5. A short form writes dated records linked to each item. Shared or duplicate records are left for the user to edit under 材料. Editing a linked record invalidates that item's exception confirmation. Unrelated entries preserve it.
 6. The optional print report excludes the narrative and free-text evidence labels. The encrypted archive contains the working case, including text.
 
 ## Domain records
@@ -19,8 +21,9 @@ A browser renders an interview and a linked set of case records in memory. The s
 | Item | id, branches, chosen, identified, conflict, method, proceeding, clear | One identity, several possible classifications. A negative chosen index suspends a definitive result |
 | Act | topic, answers | Legacy type name for one interview branch. The enclosing Item represents the possible act |
 | Entry | id, kind, date, label, optional passage, links, disputed | A dated or undated fact, procedural event, relationship or evidence record may link to multiple items |
-| Question | title, hint, options, basis | Each choice points to a question or a finding. Explicit uncertainty has the value −1 |
-| Finding | status, reason, basis | A limited finding cannot establish that direct litigation is available |
+| Topic | name, term, pattern, start, materials | name is shown to people. term is the legal category, shown with the sources |
+| Question | title, hint, options, basis | Each choice points to a question or a finding. Explicit uncertainty has the value −1. Options with identical wording must share a target and appear once. Order is fixed by saved archives |
+| Finding | status, title, reason, basis | A limited finding cannot establish that direct litigation is available |
 | Period | warning or start, nominal, end | A blocked calculation contains no final date |
 | Hint | topics, questions | Untrusted model output is restricted to allowlisted topics and short questions, displayed as text |
 | Source | title, since, url | Metadata identifies the reference edition. No automatic historical selection |

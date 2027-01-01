@@ -3,6 +3,11 @@ import * as fc from 'fast-check'
 import {
   fresh,
   branch,
+  unbranch,
+  relink,
+  setDate,
+  receiveBy,
+  dated,
   gate,
   period,
   route,
@@ -62,14 +67,17 @@ for (const patch of [
   { clear: false },
   { identified: false },
   { proceeding: '法院已受理' },
-  { method: '' },
   { chosen: -1 },
   { branches: [{ topic: 'penalty', answers: [-1] }] },
 ])
   assert.ok(period({ ...act, ...patch }, set).warning)
+// The way of receipt is asked only when the decision came later.
+assert.equal(period({ ...act, method: '' }, set).end, '2026-10-08')
+for (const method of ['', '当场作出'])
+  assert.ok(period({ ...later, method }, [...set, event('2026-08-03', '签收或拒收')]).warning)
 assert.equal(gate(branch(act, 'force'), set).length > 0, true)
 assert.equal(branch(act, 'penalty'), act)
-assert.equal(route({ ...act, proceeding: '法院已受理' }, set)[1], '同一行为不得再申请复议')
+assert.equal(route({ ...act, proceeding: '法院已受理' }, set)[1], '不能再就同一决定申请复议')
 assert.ok(
   !workday('2027-02-06') && workday('2027-02-14') && workday('2026-09-20') && workday('2027-05-08'),
 )
@@ -103,6 +111,9 @@ await assert.rejects(restore(new Blob([bytes]), pw))
 assert.equal(selectModel('罚款和扣押', 'simple', 'pro').model, 'pro')
 assert.equal(selectModel('罚款', 'simple', 'pro').model, 'simple')
 assert.ok(!scrub('姓名：某某，13812345678').includes('某某'))
+for (const phone of ['138-1234-5678', '138 1234 5678', '13812345678'])
+  assert.equal(scrub('电话' + phone), '电话[编号]')
+assert.equal(scrub('2026-08-02 签收'), '2026-08-02 签收')
 assert.throws(() => endpoint('http://untrusted.example/v1/chat/completions'))
 const cache = new Map()
 let count = 0
@@ -170,3 +181,85 @@ assert.equal(
 globalThis.fetch = async () => new Response('a'.repeat(64001))
 await assert.rejects(() => run('m', 'different input'), /回复过长/)
 console.log('Simulations, mixed service, local routing, topic comparison and size limits passed')
+
+// Design interview cases. See section 5 of docs/Wayfinder-Handoff.md.
+{
+  const at = (item, date, kind) => ({ ...event(date, kind), links: [item.id] })
+  const seizure = { ...fresh('force'), branches: [{ topic: 'force', answers: [0] }] }
+  const fine = { ...later, ...{ id: crypto.randomUUID() } }
+
+  // Q51. A new name for the same removal never adds an act, and can be withdrawn.
+  const renamed = branch(seizure, 'penalty')
+  assert.equal(renamed.id, seizure.id)
+  assert.match(gate(renamed, []), /哪一种情况/)
+  assert.deepEqual(unbranch(renamed, 1).branches, seizure.branches)
+  assert.equal(gate(unbranch(renamed, 1), []), '')
+  const three = { ...branch(renamed, 'taking'), chosen: 2 }
+  assert.equal(unbranch(three, 0).chosen, 1)
+  assert.equal(unbranch(three, 2).chosen, -1)
+  assert.equal(unbranch(seizure, 0), seizure)
+  assert.match(gate({ ...seizure, identified: false }, []), /另一个决定/)
+  const twice = { ...seizure, branches: [...seizure.branches, ...seizure.branches] }
+  assert.throws(() => validate({ note: '', entries: [], items: [twice] }))
+
+  // Q52. An untriggered rule never becomes an instruction to sue.
+  for (const answers of [[1], [2, 0], [2, 3], [-1], []])
+    for (const proceeding of ['', '尚未受理']) {
+      const steps = route({ ...act, branches: [{ topic: 'penalty', answers }], proceeding }, [])
+      assert.ok(!/直接起诉|提起诉讼|可以起诉/.test(steps.join()))
+    }
+
+  // Q53. Printed date before receipt is normal. A separate date of knowledge suspends the estimate.
+  const served = [at(fine, '2026-08-03', '决定作出'), at(fine, '2026-08-07', '签收或拒收')]
+  const first = period(fine, served)
+  assert.equal(first.start, '2026-08-07')
+  assert.ok(period(fine, [...served, at(fine, '2026-08-05', '知悉')]).warning)
+  assert.ok(period(fine, [served[0], { ...served[1], date: '' }]).warning)
+
+  // Q54. A conflict suspends the act it concerns and no other.
+  const letter = { ...at(fine, '2026-08-09', '证据材料'), disputed: true }
+  assert.ok(period(fine, [...served, letter]).warning)
+  assert.equal(gate(seizure, [...served, letter]), '')
+
+  // Q55. Correcting one service date changes that estimate, and leaves the rest alone.
+  const snapshot = structuredClone({ note: '', items: [seizure, fine], entries: served })
+  const held = structuredClone(snapshot)
+  const confirmed = { ...seizure, clear: true }
+  const corrected = [served[0], { ...served[1], date: '2026-08-10' }]
+  const [a, b] = relink([confirmed, fine], served, corrected)
+  assert.ok(a.clear && !b.clear)
+  assert.ok(period(b, corrected).warning)
+  assert.equal(period({ ...b, clear: true }, corrected).end, '2026-10-09')
+  assert.deepEqual(period(fine, served), first)
+  assert.deepEqual(snapshot, held)
+}
+console.log('Design interview cases Q51 to Q55 passed')
+// Dates typed into the short form become ordinary records.
+{
+  const made = '决定作出',
+    paper = '签收或拒收'
+  let list = setDate([], later.id, made, '2026-08-03')
+  list = setDate(list, later.id, paper, '2026-08-07')
+  assert.equal(period(later, list).end, '2026-10-08')
+  const online = receiveBy(list, later.id, '电子送达（指定系统）')
+  assert.equal(dated(online, later.id, paper).length, 0)
+  assert.equal(dated(online, later.id, '电子到达')[0].date, '2026-08-07')
+  assert.equal(setDate(list, later.id, paper, '').length, 1)
+  // A record shared with another act keeps its own date for that act.
+  const shared = [{ ...event('2026-08-03'), links: [later.id, 'other'] }]
+  const split = setDate(shared, later.id, made, '2026-08-04')
+  assert.equal(dated(split, 'other', made)[0].date, '2026-08-03')
+  assert.equal(dated(split, later.id, made)[0].date, '2026-08-04')
+  // Several records, or one with a description, are left for the person to settle.
+  const twice = [...list, event('2026-08-09', paper)].map((e) => ({ ...e, links: [later.id] }))
+  assert.equal(setDate(twice, later.id, paper, '2026-08-08'), twice)
+  const noted = list.map((e) => ({ ...e, label: '签收单' }))
+  assert.equal(receiveBy(noted, later.id, '电子送达（指定系统）'), noted)
+  assert.equal(setDate(noted, later.id, paper, '').length, 2)
+}
+// Names shown to readers and the cache key must move together.
+import { readFileSync } from 'node:fs'
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
+assert.ok(readFileSync('sw.js', 'utf8').includes("'" + version + "'"), 'Update the worker cache')
+for (const file of ['README.md', 'CHANGELOG.md', 'docs/Verification.md'])
+  assert.ok(readFileSync(file, 'utf8').includes(version), file + ' names another version')

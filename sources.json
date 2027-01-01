@@ -28,5 +28,15 @@
     "title": "最高人民法院关于适用行政诉讼起诉期限若干问题的解释",
     "since": "2026-05-01",
     "url": "https://www.court.gov.cn/fabu/xiangqing/498801.html"
+  },
+  "permit": {
+    "title": "行政许可法",
+    "since": "2019-04-23",
+    "url": "https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250306_1958906.html"
+  },
+  "open": {
+    "title": "政府信息公开条例",
+    "since": "2019-05-15",
+    "url": "https://www.gov.cn/zhengce/content/2019-04/15/content_5382991.htm"
   }
 }

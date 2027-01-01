@@ -1,24 +1,34 @@
-# 问津 · Wayfinder 0.9.9
+# 问津 · Wayfinder 1.1.0
 
-**问津于法，循理而行。** 面向中国大陆行政争议的教学工具。支持复议前置初筛、候选定性、关联证据、程序路径和部分普通处罚的复议申请期限估算。
+## [👉 点这里打开 Open the app](https://artorivs.github.io/Wayfinder/)
 
-[离线程序](Wayfinder.html) · [图文说明 PDF](docs/Wayfinder-Guide.pdf) · [可编辑说明 Word](docs/Wayfinder-Guide.docx) · [课堂演示](docs/Demonstration.md)
+不服罚款、扣押、征收等决定，第一步做什么？答几个问题，看要不要先申请行政复议。无需安装或登录，内容不会上传。
 
-下载或解压后，直接用浏览器打开 Wayfinder.html。选择“现场执法”试用。请仅用虚构材料。网页预览器可能禁止脚本，请下载文件后打开。核心问答无须安装依赖、注册或联网。外部原文链接和自选外部模型需要网络。
+这是教学工具，不是法律意见，适用于中国大陆。请用虚构材料。
+
+不想联网：下载 [Wayfinder.html](Wayfinder.html)，用浏览器打开。
+
+说明书：[PDF](docs/Wayfinder-Guide.pdf) · [Word](docs/Wayfinder-Guide.docx)　课堂：[四分钟演示](docs/Demonstration.md)
+
+---
+
+The rest of this page is for reviewers and developers.
 
 ## 课堂评阅
 
-“推演对照”可保留三份假设案卷，分别练习复议审理和起诉期限。选择“English”可单独练习七类问答。主案卷及法源为中文。评阅人可直接解压提交包运行。[私有仓库二维码](docs/Repository-QR.png) 仅供已有权限的使用者获取源代码。
+“更多”里的“推演对照”可比较三份方案，并练习复议审理和起诉期限。“English”可单独练习七类问答，法条为中文。[源码仓库二维码](docs/Repository-QR.png) 指向本公开仓库，无需登录。
 
 ## Start with one case
 
-A vendor says officers took some goods. Add one candidate act, record two possible classifications and withhold the finding until the facts are resolved. If the vendor also received a separate fine, add a second act and evaluate it independently. Link shared records in 路径与日期. The interface distinguishes reported facts, alternative classifications, user answers and disputed evidence.
+A vendor says officers took some goods. Choose 东西被扣、被封或被拆. If the vendor also received a fine, press ＋ 还有别的决定 and answer whether it is another decision, the same one, or unclear. Each decision is evaluated independently. An unclear one is kept but its result is withheld. Dates and records are under 期限与材料.
+
+The questions ask only what a person can see or remember. Legal categories and articles appear after 看依据 and in the printout.
 
 The rule check covers selected aspects of seven topics. It cannot establish general admissibility, jurisdiction, historical law or all special procedures. It never submits an application. The case-linked reference date is limited to the ordinary first reconsideration application for supported penalties. Do not rely on it to defer action.
 
 ## Local setup
 
-The included HTML is ready to use. To rebuild from the repository root with Node 24, run the following commands.
+The included HTML is ready to use. To rebuild from the repository root with Node 24 (22.18 or later also works), run the following commands.
 
 ```sh
 npm ci
@@ -32,7 +42,7 @@ On macOS, use `shasum -a 256 -c SHA256SUMS`. The checksum compares with this che
 
 ### Optional document tools
 
-Basic UTF-8 text import works directly from the HTML. To extract PDFs and images locally, install Python 3, Poppler tools and Tesseract with Simplified Chinese language data. Confirm `pdftotext`, `pdftoppm`, and `tesseract --list-langs` work and the list includes `chi_sim`. Start `python3 helper.py` from this directory. Open [the local app](http://127.0.0.1:8765/) and use 案卷与文书. Stop the process with Ctrl+C. Keep these parsers updated and use only trusted samples. The helper binds to loopback and uses temporary files. No external extraction service is required.
+Basic UTF-8 text import works directly from the HTML. To extract PDFs and images locally, install Python 3, Poppler tools and Tesseract with Simplified Chinese language data. Confirm `pdftotext`, `pdftoppm`, and `tesseract --list-langs` work and the list includes `chi_sim`. Start `python3 helper.py` from this directory. Open [the local app](http://127.0.0.1:8765/) and use 更多, 保存案卷. Stop the process with Ctrl+C. Keep these parsers updated and use only trusted samples. The helper binds to loopback and uses temporary files. No external extraction service is required.
 
 ### Optional AI
 
@@ -44,17 +54,17 @@ AI 追问 accepts a full OpenAI-compatible chat completions URL using HTTPS or H
 - [Test results and limitations](docs/Verification.md)
 - [Privacy and release checks](SECURITY.md)
 - [Project context for other models](docs/Wayfinder-Handoff.md)
+- [Glossary](GLOSSARY.md) and [decision records](docs/adr)
 - [Abstract Lean specification](verification/Screening.lean)
 
 For browser checks, install Python Playwright, install Chromium via `python -m playwright install chromium`, then run `python check.py` and `python integration.py`. To also run automated accessibility checks, set WF_AUDIT=1 for integration.py after npm ci. Set CHROMIUM_PATH if using a specific executable. For optional document tests, start the helper, set WF_OUTPUT to a temporary directory, run check.py and then integration.py with WF_HELPER=1 using the same output directory. Use synthetic data throughout.
 
-The project is private and source-available under a [non-commercial licence](LICENSE.md). Original documentation and examples use CC BY-NC 4.0. [Third-party notices](THIRD-PARTY.txt) apply to bundled runtime dependencies. No hosted deployment or regulatory clearance is implied.
-
+The repository is public and source-available under a [non-commercial licence](LICENSE.md). Original documentation and examples use CC BY-NC 4.0. [Third-party notices](THIRD-PARTY.txt) apply to bundled runtime dependencies. The live page is a static copy for teaching. No regulatory clearance is implied.
 
 ## Installation and maintenance
 
-For an installable build run the loopback helper above and use the browser install command where available. A static host would need a dedicated HTTPS directory with Wayfinder.html, sw.js, manifest.webmanifest, icon192.png and icon512.png. Use Wayfinder.html as the entry point. Do not publish the Python extractor. Bump the worker cache version for each build. The private repository QR links to source access only.
+For an installable build run the loopback helper above and use the browser install command where available. GitHub Pages serves the main branch at https://artorivs.github.io/Wayfinder/, where index.html opens Wayfinder.html. The app also needs sw.js, manifest.webmanifest, icon192.png and icon512.png beside it. Python extraction works only through the local helper. Bump the worker cache version for each build. The repository QR links to the source page, whose first link opens the app.
 
 Run python browsers.py with Playwright Chromium, Firefox and WebKit installed. With the helper active, python install_test.py exercises the cached shell and checks the local allowlist. The CI workflow performs these checks without provider keys or publishing permissions.
 
-See [release history](CHANGELOG.md) and the [review record](docs/Verification.md) for the exact boundaries of this candidate.
+See [release history](CHANGELOG.md) and the [review record](docs/Verification.md) for the exact boundaries of this release.
