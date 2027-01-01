@@ -6,7 +6,7 @@ const names: Record<string, string> = {
   penalty: 'A fine or other penalty',
   force: 'Property seized, sealed or demolished',
   permit: 'A licence or permit',
-  duty: 'I applied and nothing was done',
+  duty: 'An application that was not acted on',
   info: 'A request for government information',
   taking: 'Land taken or demolition',
   resource: 'Who owns or may use land or forest',
@@ -39,12 +39,12 @@ export const copy: Record<string, string[]> = {
     'Something else, such as withdrawal or change',
   ],
   application: [
-    'What did you apply for?',
+    'What was the subject of the application?',
     'A licence or permit',
     'Government information',
-    'Protection of my person or property',
+    'Protection of personal or property rights',
     'Social security or benefits',
-    'I have not applied yet',
+    'No application has been made',
     'Something else',
   ],
   performance: [
@@ -68,10 +68,10 @@ export const copy: Record<string, string[]> = {
     'Seizure, sealing or freezing',
     'Enforcement or forced demolition',
     'Confiscation',
-    'I was given no document',
+    'No document was provided',
   ],
   acquisition: [
-    'What do you disagree with?',
+    'Which matter is disputed?',
     'The decision to take the property',
     'The compensation decision',
     'The compensation agreement',
@@ -83,35 +83,36 @@ export const copy: Record<string, string[]> = {
     'No, it was another decision',
   ],
   existing: [
-    'Did you already lawfully hold this right?',
+    'Was this right already lawfully held?',
     'Yes, and the decision affects it',
-    'No, this is my first application',
+    'No, this is a first application',
     'Earlier ownership is disputed',
   ],
 }
 const statuses = {
   required: 'Apply for administrative reconsideration (行政复议) first.',
-  limited: 'Reconsideration first is usually not required. Check for special rules before suing.',
-  review: 'Ask someone to check this. You can call 12348, the legal service hotline.',
+  limited:
+    'Reconsideration first is usually not required. Check for special rules before commencing proceedings.',
+  review: 'Professional advice is recommended. The 12348 public legal service hotline may assist.',
   unknown: 'Answer the question above to see the result.',
 }
 // The usual wording would mislead where nothing can be challenged yet.
 const early: Record<string, string> = {
-  pending: 'Wait until the time limit has passed.',
-  noRequest: 'Apply to the authority first and keep proof.',
+  pending: 'The time limit has not yet expired.',
+  noRequest: 'An application to the authority should be made first. Keep proof of submission.',
 }
 export function English() {
   const [act, set] = useState<Act>({ topic: 'penalty', answers: [] })
   const result = evaluate(act)
   return (
     <article lang="en">
-      <h2>Must I apply for administrative reconsideration first?</h2>
+      <h2>Is administrative reconsideration required first?</h2>
       <p>
         Reconsideration is a free review of a decision by the government or a higher authority. You
-        usually have 60 days to apply, so do not wait. For mainland China only.
+        usually have 60 days to apply and should do so promptly. For mainland China only.
       </p>
       <label>
-        What happened?
+        Which matter concerns you?
         <select value={act.topic} onChange={(e) => set({ topic: e.target.value, answers: [] })}>
           {Object.keys(topics).map((k) => (
             <option key={k} value={k}>

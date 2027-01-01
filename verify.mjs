@@ -77,7 +77,7 @@ for (const method of ['', '当场作出'])
   assert.ok(period({ ...later, method }, [...set, event('2026-08-03', '签收或拒收')]).warning)
 assert.equal(gate(branch(act, 'force'), set).length > 0, true)
 assert.equal(branch(act, 'penalty'), act)
-assert.equal(route({ ...act, proceeding: '法院已受理' }, set)[1], '不能再就同一决定申请复议')
+assert.equal(route({ ...act, proceeding: '法院已受理' }, set)[1], '不得再就同一决定申请复议')
 assert.ok(
   !workday('2027-02-06') && workday('2027-02-14') && workday('2026-09-20') && workday('2027-05-08'),
 )
@@ -191,14 +191,14 @@ console.log('Simulations, mixed service, local routing, topic comparison and siz
   // Q51. A new name for the same removal never adds an act, and can be withdrawn.
   const renamed = branch(seizure, 'penalty')
   assert.equal(renamed.id, seizure.id)
-  assert.match(gate(renamed, []), /哪一种情况/)
+  assert.match(gate(renamed, []), /所属情形/)
   assert.deepEqual(unbranch(renamed, 1).branches, seizure.branches)
   assert.equal(gate(unbranch(renamed, 1), []), '')
   const three = { ...branch(renamed, 'taking'), chosen: 2 }
   assert.equal(unbranch(three, 0).chosen, 1)
   assert.equal(unbranch(three, 2).chosen, -1)
   assert.equal(unbranch(seizure, 0), seizure)
-  assert.match(gate({ ...seizure, identified: false }, []), /另一个决定/)
+  assert.match(gate({ ...seizure, identified: false }, []), /另一项决定/)
   const twice = { ...seizure, branches: [...seizure.branches, ...seizure.branches] }
   assert.throws(() => validate({ note: '', entries: [], items: [twice] }))
 

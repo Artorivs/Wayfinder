@@ -25,7 +25,7 @@ export function Files({
     try {
       M(await task())
     } catch {
-      M('没有成功。请检查文件和密码。')
+      M('操作未成功。请检查文件和密码。')
     } finally {
       B(false)
       P('')
@@ -34,9 +34,9 @@ export function Files({
   return (
     <article>
       <h2>保存案卷</h2>
-      <p>加密保存到你的设备。忘记密码就打不开了。</p>
+      <p>案卷将加密保存至本设备。密码遗失后无法恢复。</p>
       <label>
-        设一个密码（至少 12 个字符）
+        设置密码（至少 12 个字符）
         <input
           type="password"
           autoComplete="off"
@@ -61,7 +61,7 @@ export function Files({
         保存
       </button>
       <label>
-        打开以前的案卷（先在上面输入密码）
+        打开已保存的案卷（请先在上方输入密码）
         <input
           type="file"
           disabled={busy || password.length < 12}
@@ -72,7 +72,7 @@ export function Files({
             if (f)
               run(async () => {
                 const d = await restore(f, password)
-                if (!confirm('用这份案卷替换当前内容？')) return '已取消'
+                if (!confirm('是否以该案卷替换当前内容？')) return '已取消'
                 replace(d)
                 return '已打开。'
               })
@@ -83,7 +83,7 @@ export function Files({
       <h2>导入文书</h2>
       <p>
         {local
-          ? '支持文本、PDF 和图片，不超过 8 MB。PDF 读前 12 页，扫描件读前 3 页。'
+          ? '支持文本、PDF 和图片，不超过 8 MB。PDF 读取前 12 页，扫描件读取前 3 页。'
           : '支持文本文件。PDF 和图片需要安装本地版，见项目说明。'}
       </p>
       <label>
@@ -132,7 +132,7 @@ export function Files({
             }}
             disabled={data.note.length + text.length + 1 > 12000}
           >
-            加到经过里
+            添加至事情经过
           </button>
           <button onClick={() => T('')}>丢弃</button>
         </>
@@ -177,7 +177,9 @@ export function Assistant({ note }: { note: string }) {
   async function ask() {
     if (
       !confirm(
-        '把预览里的文字发送到 ' + url + ' ？请确认没有个人信息，并接受对方的收费和数据政策。',
+        '是否将预览文字发送至 ' +
+          url +
+          ' ？请确认其中不含个人信息，并接受该服务的收费标准和数据政策。',
       )
     )
       return
@@ -191,9 +193,9 @@ export function Assistant({ note }: { note: string }) {
       const r = await assist(url, model, token, preview, cache.current, controller.signal)
       R((old) => [suggest(preview), ...old].slice(0, 12))
       F(r.hint)
-      M(r.hit ? '和上次内容相同，直接显示上次结果' : '已收到')
+      M(r.hit ? '内容与上次相同，显示已有结果' : '已收到')
     } catch {
-      M('没有成功。不用 AI 也可以继续回答问题。')
+      M('操作未成功。不使用 AI 亦可继续回答问题。')
     } finally {
       K('')
       B(false)
@@ -204,8 +206,8 @@ export function Assistant({ note }: { note: string }) {
     <article>
       <h2>AI 追问</h2>
       <p>
-        可选功能，需要你自己的 AI
-        接口。只用虚构材料。对方可能保留内容、在境外处理或收费。离开本页会清除设置。
+        本功能为可选项，需自备 AI
+        接口。请仅使用虚构材料。服务提供方可能保留内容、在境外处理或收取费用。离开本页后，设置即被清除。
       </p>
       <fieldset
         disabled={busy}
@@ -247,15 +249,15 @@ export function Assistant({ note }: { note: string }) {
             }}
           />
         </label>
-        <button onClick={() => P(scrub(note.slice(0, 4000)))}>从经过生成预览</button>
+        <button onClick={() => P(scrub(note.slice(0, 4000)))}>根据事情经过生成预览</button>
         <label>
-          将要发送的文字。自动遮盖会有遗漏，请自己删掉个人信息
+          拟发送的文字。自动遮盖可能存在遗漏，请自行删除个人信息
           <textarea maxLength={4000} value={preview} onChange={(e) => P(e.target.value)} />
         </label>
         <p>
           {complex ? '材料较复杂' : '材料较简单'}，将使用：{model || '请先填写模型名'}
         </p>
-        {conserve && <p>这台设备配置较低，自动改用较小的模型。</p>}
+        {conserve && <p>本设备配置较低，已自动选用较小的模型。</p>}
         <label>
           模型选择
           <select value={override} onChange={(e) => O(e.target.value)}>
@@ -266,7 +268,7 @@ export function Assistant({ note }: { note: string }) {
         </label>
         {similar.length > 0 && (
           <div className="cue">
-            <b>可以先自己核对</b>
+            <b>可先自行核对</b>
             {similar.map((k) => (
               <p key={k}>{questions[topics[k]!.start]!.title}</p>
             ))}
@@ -291,8 +293,8 @@ export function Assistant({ note }: { note: string }) {
       <p role="status">{message}</p>
       {hint && (
         <div className="cue">
-          <b>AI 生成，请自己核对</b>
-          <p>可能是：{hint.topics.map((x) => topics[x]!.name).join('、') || '未识别'}</p>
+          <b>由 AI 生成，请自行核对</b>
+          <p>可能涉及：{hint.topics.map((x) => topics[x]!.name).join('、') || '未识别'}</p>
           {hint.questions.map((s, i) => (
             <p key={i}>{s}</p>
           ))}
@@ -303,41 +305,41 @@ export function Assistant({ note }: { note: string }) {
 }
 const quiz: [string, string[], number, string][] = [
   [
-    '现场拿到罚单，就一定是当场处罚吗？',
-    ['一定', '不一定'],
+    '在现场收到罚款决定书，是否必然属于当场处罚？',
+    ['必然属于', '不一定'],
     1,
-    '当面交给你，和当场作出决定，是两回事。见《行政复议法》第23条第1款第1项。',
+    '当面送达与当场作出决定并不相同。见《行政复议法》第23条第1款第1项。',
   ],
   [
-    '东西被扣，又被当场罚款，要一起判断吗？',
-    ['分开判断', '一起判断'],
+    '物品被扣押，同时又被当场罚款，是否应当一并判断？',
+    ['分别判断', '一并判断'],
     0,
-    '这是两个决定，要求可能不同。见《行政复议法》第11、22、23条。',
+    '二者是两项决定，适用的要求可能不同。见《行政复议法》第11、22、23条。',
   ],
   [
-    '机关明确拒绝，和一直不答复，一样吗？',
-    ['一样', '不一样'],
+    '机关明确拒绝与一直未予答复，是否相同？',
+    ['相同', '不同'],
     1,
-    '一直不答复要先复议，明确拒绝一般不用。见实施条例第30条。',
+    '逾期未予答复的，应先申请复议。明确拒绝的，一般无此要求。见实施条例第30条。',
   ],
   [
-    '机关以商业秘密为由，只公开一部分信息。要先复议吗？',
-    ['要', '全部不公开才要'],
+    '机关以商业秘密为由，仅公开部分信息，是否应先申请复议？',
+    ['是', '仅全部不予公开时需要'],
     0,
-    '全部或部分不公开都一样。见实施条例第31条。',
+    '全部不予公开与部分不予公开，适用相同要求。见实施条例第31条。',
   ],
   [
-    '收到日期说不清，可以直接用决定书上的日期吗？',
+    '收到日期无法确定时，能否直接采用决定书载明的日期？',
     ['可以', '不可以'],
     1,
-    '怎么收到的，决定从哪天起算。先找签收凭证。见实施条例第23条。',
+    '送达方式决定期限从何日开始计算。请先查找签收凭证。见实施条例第23条。',
   ],
 ]
 export function Learn() {
   const [answers, A] = useState<Record<number, number>>({})
   return (
     <article>
-      <h2>小练习</h2>
+      <h2>课堂练习</h2>
       <p>
         已答 {Object.keys(answers).length} / {quiz.length}　答对{' '}
         {quiz.filter((q, i) => answers[i] === q[2]).length}
@@ -358,7 +360,7 @@ export function Learn() {
           ))}
           {answers[i] !== undefined && (
             <p role="status">
-              {answers[i] === right ? '正确。' : '再想一想。'}
+              {answers[i] === right ? '正确。' : '请重新考虑。'}
               {why}
             </p>
           )}

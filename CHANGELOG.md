@@ -1,5 +1,11 @@
 # Release history
 
+## 1.1.1 · 2027-01-02 · Formal wording
+
+- Questions, results, notices and documents now use formal written Chinese without addressing the reader directly. The English page was revised in the same way. Specialist terms remain behind 查看依据.
+- The cross-browser check waits for keyboard focus instead of reading it at once.
+- Rules, results, archives and saved answers are unchanged.
+
 ## 1.1.0 · 2027-01-02 · Plain language
 
 - The first screen asks one question with seven choices. Writing an account is optional and folded away. Less used tools are under 更多.

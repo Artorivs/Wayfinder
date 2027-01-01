@@ -26,14 +26,14 @@ export const kinds = [
 ]
 // Stored values above stay fixed for earlier case files. These are the words on screen.
 export const kindNames: Record<string, string> = {
-  事实经过: '发生的事',
-  决定作出: '作出决定',
-  签收或拒收: '当面或邮寄收到',
-  电子到达: '网上收到',
-  知悉: '知道这件事',
+  事实经过: '事实经过',
+  决定作出: '决定作出',
+  签收或拒收: '当面或邮寄送达',
+  电子到达: '电子送达',
+  知悉: '知悉有关情况',
   提出申请: '提出申请',
-  证据材料: '证据',
-  法律关系: '权利或关系',
+  证据材料: '证据材料',
+  法律关系: '权利或法律关系',
   复议受理: '复议已受理',
   起诉受理: '法院已受理',
 }
@@ -102,15 +102,16 @@ export function conflicts(item: Item, entries: Entry[]) {
   const made = dates('决定作出')
   for (const kind of ['决定作出', '签收或拒收', '电子到达', '知悉', '复议受理', '起诉受理']) {
     const list = dates(kind)
-    if (list.length > 1) reasons.push(kindNames[kind] + '有两个不同日期，请核对是重复送达还是记错')
+    if (list.length > 1)
+      reasons.push(kindNames[kind] + '存在多个不同日期，请核实是否为重复送达或记录有误')
     if (
       ['签收或拒收', '电子到达', '知悉'].includes(kind) &&
       made.some((d) => list.some((day) => day < d))
     )
-      reasons.push(kindNames[kind] + '的日期早于作出决定的日期')
+      reasons.push(kindNames[kind] + '日期早于决定作出日期')
   }
   if (dates('电子到达').some((d) => dates('签收或拒收').some((day) => d !== day)))
-    reasons.push('网上和纸质收到的日期不同，请核对以哪个为准')
+    reasons.push('电子送达与纸质送达的日期不一致，请核实应以何者为准')
   if (
     linked.some(
       (e) =>
@@ -118,32 +119,36 @@ export function conflicts(item: Item, entries: Entry[]) {
         (e.kind === '起诉受理' && item.proceeding !== '法院已受理'),
     )
   )
-    reasons.push('受理记录和你填的进度对不上')
-  if (item.conflict || linked.some((e) => e.disputed)) reasons.push('你标记了有矛盾')
+    reasons.push('受理记录与所填办理进度不一致')
+  if (item.conflict || linked.some((e) => e.disputed)) reasons.push('已标记为存在矛盾')
   return reasons
 }
 export function disputed(item: Item, entries: Entry[]) {
   return conflicts(item, entries).length > 0
 }
 export function gate(i: Item, entries: Entry[]) {
-  if (disputed(i, entries)) return '材料有矛盾，先核对'
-  if (!i.identified) return '还没确定是不是另一个决定'
-  if (!i.branches[i.chosen]) return '先确定是哪一种情况'
+  if (disputed(i, entries)) return '材料存在矛盾，请先核实'
+  if (!i.identified) return '尚未确定是否为另一项决定'
+  if (!i.branches[i.chosen]) return '请先确定所属情形'
   return ''
 }
 export function route(i: Item, entries: Entry[]) {
   const pending = gate(i, entries)
-  if (pending) return [pending, '补材料或找人核对', '再定下一步']
+  if (pending) return [pending, '补充材料或咨询专业人员', '再确定后续步骤']
   if (i.proceeding === '复议已受理且进行中')
-    return ['复议正在进行', '期间不能就同一决定起诉', '收到结果后看起诉期限']
+    return ['行政复议正在进行', '期间不得就同一决定起诉', '收到结果后核对起诉期限']
   if (i.proceeding === '法院已受理')
-    return ['法院已受理', '不能再就同一决定申请复议', '按法院通知办理']
+    return ['法院已受理', '不得再就同一决定申请复议', '依照法院通知办理']
   const r = evaluate(i.branches[i.chosen]!)
   return r.status === 'required'
-    ? ['先申请行政复议', '等复议决定', '不服，再看能否起诉']
+    ? ['先申请行政复议', '等待复议决定', '仍不服的，核对能否起诉']
     : r.status === 'limited'
-      ? ['确认没有特别规定', '比较复议和起诉', '选一个，按期申请']
-      : [r.status === 'unknown' ? '补上缺的信息' : '找人核对', '弄清适用的规定', '再定下一步']
+      ? ['确认有无特别规定', '比较复议与诉讼', '择一并按期提出']
+      : [
+          r.status === 'unknown' ? '补充所缺信息' : '咨询专业人员',
+          '核实适用的规定',
+          '再确定后续步骤',
+        ]
 }
 export function validDate(s: string) {
   return (
@@ -192,14 +197,14 @@ export const methods: Record<string, string> = {
   '电子送达（指定系统）': '电子到达',
 }
 export const methodNames: Record<string, string> = {
-  '直接送达（签收或拒收）': '当面交给我，包括我拒收',
-  '邮寄送达（已核实签收）': '邮寄，我签收了',
-  '电子送达（指定系统）': '发到我指定的网上系统',
+  '直接送达（签收或拒收）': '当面送达，包括本人拒收',
+  '邮寄送达（已核实签收）': '邮寄送达，本人签收',
+  '电子送达（指定系统）': '发送至本人指定的电子系统',
 }
 export const stageNames: Record<string, string> = {
-  '': '不清楚，或刚提交',
-  尚未受理: '还没有',
-  复议已受理且进行中: '复议正在进行',
+  '': '不清楚，或刚刚提交',
+  尚未受理: '尚未申请',
+  复议已受理且进行中: '行政复议正在进行',
   法院已受理: '法院已受理',
 }
 // Which penalty period may be estimated, if any.
@@ -247,26 +252,26 @@ export function period(i: Item, entries: Entry[]): Period {
   const block = gate(i, entries)
   if (block) return { warning: block }
   if (i.proceeding !== '尚未受理')
-    return { warning: '先回答是否已经申请复议或起诉。已经开始的，期限要另外核实。' }
+    return { warning: '请先说明是否已申请复议或提起诉讼。已进入程序的，期限需另行核实。' }
   if (!penalty(i))
     return {
       warning:
-        '这里只能估算处罚的复议期限。其他情况一般也是 60 日，但起算日不同，请尽快问复议机关。',
+        '此处仅估算行政处罚的复议申请期限。其他情形的期限一般也是 60 日，但开始计算的日期不同，请尽快向复议机关核实。',
     }
   const kind = startKind(i)
-  if (!kind) return { warning: '先选怎么收到决定书。' }
+  if (!kind) return { warning: '请先选择决定书的送达方式。' }
   const linked = entries.filter((e) => e.links.includes(i.id))
   if (linked.some((e) => ['复议受理', '起诉受理', '提出申请'].includes(e.kind)))
-    return { warning: '已经申请过，期限要另外核实。' }
+    return { warning: '已有申请记录，期限需另行核实。' }
   const dates = (k: string) => linked.filter((e) => e.kind === k).map((e) => e.date)
   const made = dates('决定作出'),
     trigger = dates(kind)
   if (made.length !== 1 || trigger.length !== 1 || !validDate(made[0]!) || !validDate(trigger[0]!))
-    return { warning: '填好日期后显示。' }
+    return { warning: '填写日期后显示结果。' }
   const start = trigger[0]!
   if (made[0]! < '2026-07-01' || made[0]! > start || dates('知悉').some((d) => d !== start))
-    return { warning: '决定早于 2026 年 7 月，或日期对不上，请找人核实。' }
-  if (!i.clear) return { warning: '勾选上面的确认后显示。' }
+    return { warning: '决定作出于 2026 年 7 月之前，或有关日期不一致，请咨询专业人员。' }
+  if (!i.clear) return { warning: '勾选上述确认事项后显示结果。' }
   return until(start, 60)
 }
 export function until(start: string, span: number | 'sixMonths'): Period {
@@ -277,14 +282,14 @@ export function until(start: string, span: number | 'sixMonths'): Period {
     const d = new Date(start)
     const day = d.getUTCDate()
     d.setUTCMonth(d.getUTCMonth() + 6)
-    if (d.getUTCDate() !== day) return { warning: '到期月份没有这一天，请单独核实。' }
+    if (d.getUTCDate() !== day) return { warning: '届满月份没有对应日期，请单独核实。' }
     nominal = d.toISOString().slice(0, 10)
   } else nominal = addDays(start, span)
-  if (nominal > '2027-12-31') return { warning: '最后一天在 2027 年以后，暂不能估算。' }
+  if (nominal > '2027-12-31') return { warning: '届满日期在 2027 年以后，暂无法估算。' }
   let end = nominal
   while (!workday(end)) {
     end = addDays(end, 1)
-    if (end > '2027-12-31') return { warning: '最后一天在 2027 年以后，暂不能估算。' }
+    if (end > '2027-12-31') return { warning: '届满日期在 2027 年以后，暂无法估算。' }
   }
   return { warning: '', start, nominal, end }
 }

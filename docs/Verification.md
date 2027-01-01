@@ -1,4 +1,6 @@
-# Verification record · 1.1.0
+# Verification record · 1.1.1
+
+Version 1.1.1 changes wording only. Every path reaches the same finding as in 1.1.0, and the checks below were repeated.
 
 ## Review for this release
 

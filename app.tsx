@@ -12,10 +12,10 @@ import { choices, choose, evaluate, examples, suggest, unsure } from './engine.t
 import type { Act } from './engine.ts'
 import { version } from './package.json'
 
-const home = '问一问'
+const home = '情况核对'
 const dates = '期限与材料'
 const views = [home, dates, 'English']
-const extras = ['保存案卷', '法条', 'AI 追问', '练习', '推演对照']
+const extras = ['保存案卷', '法律依据', 'AI 追问', '练习', '推演对照']
 
 function Sources({ refs }: { refs: Citation[] }) {
   return (
@@ -42,8 +42,8 @@ function Library() {
   )
   return (
     <article>
-      <h2>法条</h2>
-      <p>点开可看官方全文。核对日期 {reviewed}，更早的案件请另查旧法。</p>
+      <h2>法律依据</h2>
+      <p>点击可查阅官方全文。核对日期为 {reviewed}。此前发生的案件，请另行核实当时适用的法律。</p>
       <div className="tags">
         {Object.values(sources).map((s) => (
           <a key={s.title} href={s.url} target="_blank" rel="noreferrer">
@@ -53,8 +53,8 @@ function Library() {
       </div>
       <input
         type="search"
-        placeholder="搜索，如“不公开”“第30条”"
-        aria-label="搜索问题或法条"
+        placeholder="输入关键词，例如“不予公开”或“第30条”"
+        aria-label="搜索问题或法律条文"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
@@ -92,7 +92,7 @@ function Interview({ act, update }: { act: Act; update: (next: Act) => void }) {
               aria-pressed={answer === unsure}
               onClick={() => update(choose(act, depth, unsure))}
             >
-              不确定
+              不能确定
             </button>
           </div>
         </fieldset>
@@ -103,7 +103,7 @@ function Interview({ act, update }: { act: Act; update: (next: Act) => void }) {
 function Compare({ act }: { act: Act }) {
   return (
     <details className="compare">
-      <summary>换个回答会怎样？</summary>
+      <summary>比较不同回答的结果</summary>
       {evaluate(act).path.map(({ id, question, answer }, depth) => (
         <div key={id}>
           <h3>{question.title}</h3>
@@ -151,10 +151,10 @@ function Result({
         {many && index + 1 + ' · '}
         {topics[act.topic]!.name}
       </small>
-      <h3>{blocked || (running ? '已经在办理中' : r.title)}</h3>
+      <h3>{blocked || (running ? '相关程序正在进行' : r.title)}</h3>
       {open && r.status !== 'unknown' && <p>{r.reason}</p>}
-      {open && r.status === 'unknown' && <p>先弄清：{questions[r.id]!.title}</p>}
-      {open && r.status === 'limited' && <p>个别法律另有规定，起诉前请先确认。</p>}
+      {open && r.status === 'unknown' && <p>待确认：{questions[r.id]!.title}</p>}
+      {open && r.status === 'limited' && <p>个别法律另有规定的，从其规定。起诉前请予核实。</p>}
       {item.branches.length > 1 &&
         item.branches.map((b) => (
           <p key={b.topic}>
@@ -162,13 +162,13 @@ function Result({
           </p>
         ))}
       {(running || (open && r.status === 'required')) && <Path item={item} entries={entries} />}
-      <p>准备好：{topics[act.topic]!.materials}。</p>
-      {(blocked || r.status === 'review') && <p>拿不准，可拨打 12348 法律服务热线咨询。</p>}
+      <p>建议准备：{topics[act.topic]!.materials}。</p>
+      {(blocked || r.status === 'review') && <p>如有疑问，可拨打 12348 公共法律服务热线咨询。</p>}
       {penalty(item) &&
         (period(item, entries).end ? (
           <Estimate item={item} entries={entries} />
         ) : (
-          open && <button onClick={count}>估算复议期限</button>
+          open && <button onClick={count}>估算申请期限</button>
         ))}
       <div className={detail ? '' : 'printOnly'}>
         {r.path.map(({ id, question, answer }) => (
@@ -178,12 +178,12 @@ function Result({
               {answer === undefined
                 ? '未回答'
                 : answer === unsure
-                  ? '不确定'
+                  ? '不能确定'
                   : question.options[answer]![0]}
             </strong>
           </div>
         ))}
-        <p>法律上的类别：{topics[act.topic]!.term}</p>
+        <p>法律类别：{topics[act.topic]!.term}</p>
         <Sources refs={r.basis} />
         {period(item, entries).end && <References />}
         <small>规则 {[...new Set([...r.path.map((s) => s.id), r.id])].join(' → ')}</small>
@@ -242,14 +242,18 @@ function App() {
     setView(home)
   }
   function reset(next = '') {
-    if (dirty && !window.confirm(next ? '用示例替换当前内容？' : '清空全部内容，重新开始？')) return
+    if (
+      dirty &&
+      !window.confirm(next ? '是否以示例替换当前内容？' : '是否清空全部内容并重新开始？')
+    )
+      return
     if (!next) save([])
     load({ note: next, items: [], entries: [] })
     tell(!!next)
   }
   // An unconfirmed entry stays on record, but its finding is withheld.
   function add(topic: string, identified = true) {
-    if (items.length >= 100) return alert('最多添加 100 项')
+    if (items.length >= 100) return alert('最多可添加 100 项')
     select(items.length)
     setFocus(0)
     setItems([...items, { ...fresh(topic), identified }])
@@ -263,7 +267,7 @@ function App() {
     settle()
   }
   function remove() {
-    if (!window.confirm('删除这一项和只属于它的材料？')) return
+    if (!window.confirm('是否删除本项及仅与其关联的材料？')) return
     setItems(items.filter((_, i) => i !== active))
     setEntries(
       entries
@@ -290,19 +294,21 @@ function App() {
   )
   const words = (
     <details open={story} onToggle={(e) => tell(e.currentTarget.open)}>
-      <summary>{item ? '记下经过（可不填）' : '不知道选哪个？写下经过'}</summary>
+      <summary>{item ? '填写事情经过（选填）' : '无法判断时，请填写事情经过'}</summary>
       <textarea
         aria-label="事情经过"
         maxLength={12000}
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        placeholder="例如：城管拿走了我的货，后来又给我一张罚单。不要写姓名、电话和证件号。"
+        placeholder="例如：执法人员拿走了我的货物，数日后又送达了罚款决定书。请勿填写姓名、电话或证件号码。"
       />
       {note.trim() && !item && (
         <p role="status">
           {suggestions.length
-            ? '可能是：' + suggestions.map((id) => topics[id]!.name).join('、') + '。请在上面选。'
-            : '没认出来，请在上面选最接近的一项。'}
+            ? '可能涉及：' +
+              suggestions.map((id) => topics[id]!.name).join('、') +
+              '。请在上方选择。'
+            : '未能识别。请在上方选择最接近的情形。'}
         </p>
       )}
       <div className="examples">
@@ -382,20 +388,22 @@ function App() {
           <Assistant note={note} />
         ) : view === '练习' ? (
           <Learn />
-        ) : view === '法条' ? (
+        ) : view === '法律依据' ? (
           <Library />
         ) : !item || !current ? (
           <>
             <section className="hero">
-              <h1>不服行政机关的决定，第一步做什么？</h1>
-              <div>答几个问题，看要不要先申请行政复议。内容只留在这台设备上。</div>
+              <h1>对行政机关的决定不服，首先应当如何处理？</h1>
+              <div>请回答几个简单的问题，了解是否应先申请行政复议。所填内容仅保留在本设备。</div>
             </section>
             <article>
-              <h2>遇到了什么事？选最接近的一项</h2>
+              <h2>请选择最接近的情形</h2>
               {picker}
               {words}
             </article>
-            <div className="notice">申请复议一般只有 60 日。先看清收到决定的日期，别等。</div>
+            <div className="notice">
+              申请行政复议的期限一般为 60 日。请先核对收到决定的日期，并尽早办理。
+            </div>
           </>
         ) : (
           <div className="grid">
@@ -412,14 +420,14 @@ function App() {
               <h2>{topics[current.topic]!.name}</h2>
               {item.branches.length > 1 && (
                 <div className="cue">
-                  <p>几种可能都答一答，再选定一种。</p>
+                  <p>请分别回答各种可能情形，再确定其中一种。</p>
                   {item.branches.map((b, j) => (
                     <button key={j} aria-pressed={focus === j} onClick={() => setFocus(j)}>
                       {topics[b.topic]!.name}
                     </button>
                   ))}
                   <label>
-                    看过文书后，确定是
+                    核对文书后，确定为
                     <select
                       value={item.chosen}
                       onChange={(e) => {
@@ -428,7 +436,7 @@ function App() {
                         if (chosen >= 0) setFocus(chosen)
                       }}
                     >
-                      <option value="-1">还不确定</option>
+                      <option value="-1">尚未确定</option>
                       {item.branches.map((a, j) => (
                         <option key={j} value={j}>
                           {topics[a.topic]!.name}
@@ -438,13 +446,13 @@ function App() {
                   </label>
                   <button
                     onClick={() => {
-                      if (!confirm('去掉这种可能和它的回答？')) return
+                      if (!confirm('是否移除该情形及其回答？')) return
                       const next = unbranch(item, focus)
                       update(active, next)
                       setFocus(Math.max(0, next.chosen))
                     }}
                   >
-                    不是“{topics[current.topic]!.name}”
+                    排除“{topics[current.topic]!.name}”
                   </button>
                 </div>
               )}
@@ -463,13 +471,13 @@ function App() {
                 <div className="heading">
                   <h2>结果</h2>
                   <button aria-pressed={detail} onClick={() => toggle(!detail)}>
-                    {detail ? '收起依据' : '看依据'}
+                    {detail ? '收起依据' : '查看依据'}
                   </button>
                 </div>
                 <div className="printOnly">
-                  问津 · Wayfinder　|　核对日期 {reviewed}　|　内含你的回答，请妥善保管
+                  问津 · Wayfinder　|　核对日期 {reviewed}　|　内含所填回答，请妥善保管
                 </div>
-                {acts.length > 1 && <p>每个决定要分别申请复议。</p>}
+                {acts.length > 1 && <p>对不同的决定，应分别申请行政复议。</p>}
                 <div aria-live="polite">
                   {acts.map((a, i) => (
                     <Result
@@ -485,7 +493,8 @@ function App() {
                   ))}
                 </div>
                 <p>
-                  行政复议，是请政府或上级机关重新审查这个决定，不收费。一般要在 60 日内申请，别等。
+                  行政复议，是指申请人民政府或上级机关重新审查该决定，不收取费用。一般应在 60
+                  日内申请，请尽早办理。
                 </p>
                 <div className={detail ? '' : 'printOnly'}>
                   <Sources refs={common} />
@@ -493,7 +502,7 @@ function App() {
               </article>
               <article className="input">
                 <details>
-                  <summary>说不清，或材料有矛盾？</summary>
+                  <summary>事实不明或材料矛盾？</summary>
                   <label>
                     <input
                       type="checkbox"
@@ -502,7 +511,7 @@ function App() {
                         update(active, { identified: !e.target.checked, clear: false })
                       }
                     />{' '}
-                    还没确定这是不是另一个决定
+                    尚未确定本项是否为另一项决定
                   </label>
                   <label>
                     <input
@@ -510,13 +519,13 @@ function App() {
                       checked={item.conflict}
                       onChange={(e) => update(active, { conflict: e.target.checked, clear: false })}
                     />{' '}
-                    材料前后矛盾，先不下结论
+                    材料前后不一致，暂不作出结论
                   </label>
                   <label>
-                    也可能是
+                    其他可能的情形
                     <select value="" onChange={(e) => interpret(e.target.value)}>
                       <option value="" disabled>
-                        选一种
+                        请选择
                       </option>
                       {Object.entries(topics)
                         .filter(([k]) => !item.branches.some((a) => a.topic === k))
@@ -527,54 +536,56 @@ function App() {
                         ))}
                     </select>
                   </label>
-                  <button onClick={remove}>删除这一项</button>
+                  <button onClick={remove}>删除本项</button>
                 </details>
                 {words}
                 {adding ? (
                   <div className="cue">
-                    <h3>还遇到了什么？</h3>
+                    <h3>请选择其他情形</h3>
                     {picker}
                     {pending && (
                       <div role="group" aria-labelledby="which">
                         <h3 id="which">
-                          和“{topics[acts[active]!.topic]!.name}”比，这是机关的另一个决定或做法吗？
+                          与“{topics[acts[active]!.topic]!.name}
+                          ”相比，这是否为机关的另一项决定或行为？
                         </h3>
                         <p>
-                          先扣了东西，后来又罚款，算两个。同一次拿走，分不清是扣押还是没收，算一个。
+                          例如，先扣押物品，其后又作出罚款决定，属于两项。同一次取走物品，无法区分是扣押还是没收的，属于一项。
                         </p>
                         <button autoFocus onClick={() => add(pending)}>
-                          是，另一个
+                          是，另一项
                         </button>
                         {!item.branches.some((b) => b.topic === pending) && (
-                          <button onClick={() => interpret(pending)}>不是，同一个</button>
+                          <button onClick={() => interpret(pending)}>否，同一项</button>
                         )}
-                        <button onClick={() => add(pending, false)}>说不清</button>
+                        <button onClick={() => add(pending, false)}>暂时无法判断</button>
                       </div>
                     )}
                     <button onClick={settle}>取消</button>
                   </div>
                 ) : (
-                  <button onClick={() => setAdding(true)}>＋ 还有别的决定</button>
+                  <button onClick={() => setAdding(true)}>＋ 添加其他决定</button>
                 )}
               </article>
             </div>
           </div>
         )}
         <footer>
-          教学工具，不是法律意见。只查常见情形，适用于中国大陆 2026 年 7 月 1 日以后的决定。v
+          本工具仅供教学，不构成法律意见。仅核对常见情形，适用于中国大陆 2026 年 7 月 1
+          日以后作出的决定。v
           {version}
           <details>
             <summary>隐私与说明 · Privacy</summary>
             <p>
-              内容只在这个页面里，刷新或关闭就会清除。不收集、不上传。下载和打印的文件请自己保管。点法条会打开外部网站。
+              所填内容仅保留在当前页面，刷新或关闭后即清除。本工具不收集、不上传上述内容。下载和打印的文件请妥善保管。点击法律条文将打开外部网站。
             </p>
             <p>
-              只有你在“AI
-              追问”中确认后，预览的文字才会发给你填写的服务。发出后无法撤回。请用虚构材料，不要填写个人信息或保密内容。
+              仅当使用者在“AI
+              追问”中确认后，预览文字才会发送至其填写的服务。发送后无法撤回。请使用虚构材料，不得填写个人信息或保密内容。
             </p>
             <p>
               本工具由 AI
-              辅助开发，可能出错。它不代表行政机关、法院或律师，不会替你提交申请或延长期限。情况紧急时，请直接联系有关机关或律师。
+              辅助开发，可能存在错误。本工具不代表行政机关、法院或律师，不会代为提交申请，也不会延长期限。情况紧急的，请直接联系有关机关或律师。
             </p>
             <p>代码限非商业使用。原创教学材料按 CC BY-NC 4.0 授权。问津于法，循理而行。</p>
             <p>

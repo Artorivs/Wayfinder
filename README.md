@@ -1,12 +1,12 @@
-# 问津 · Wayfinder 1.1.0
+# 问津 · Wayfinder 1.1.1
 
-## [👉 点这里打开 Open the app](https://artorivs.github.io/Wayfinder/)
+## [进入应用 Open the app](https://artorivs.github.io/Wayfinder/)
 
-不服罚款、扣押、征收等决定，第一步做什么？答几个问题，看要不要先申请行政复议。无需安装或登录，内容不会上传。
+对罚款、扣押、征收等决定不服，首先应当如何处理？请回答几个简单的问题，了解是否应先申请行政复议。无需安装或登录，所填内容不会上传。
 
-这是教学工具，不是法律意见，适用于中国大陆。请用虚构材料。
+本工具仅供教学，不构成法律意见，适用于中国大陆。请使用虚构材料。
 
-不想联网：下载 [Wayfinder.html](Wayfinder.html)，用浏览器打开。
+离线使用：请下载 [Wayfinder.html](Wayfinder.html)，并使用浏览器打开。
 
 说明书：[PDF](docs/Wayfinder-Guide.pdf) · [Word](docs/Wayfinder-Guide.docx)　课堂：[四分钟演示](docs/Demonstration.md)
 
@@ -20,9 +20,9 @@ The rest of this page is for reviewers and developers.
 
 ## Start with one case
 
-A vendor says officers took some goods. Choose 东西被扣、被封或被拆. If the vendor also received a fine, press ＋ 还有别的决定 and answer whether it is another decision, the same one, or unclear. Each decision is evaluated independently. An unclear one is kept but its result is withheld. Dates and records are under 期限与材料.
+A vendor says officers took some goods. Choose 财物被扣押、查封或拆除. If the vendor also received a fine, press ＋ 添加其他决定 and answer whether it is another decision, the same one, or unclear. Each decision is evaluated independently. An unclear one is kept but its result is withheld. Dates and records are under 期限与材料.
 
-The questions ask only what a person can see or remember. Legal categories and articles appear after 看依据 and in the printout.
+The questions ask only what a person can see or remember. Legal categories and articles appear after 查看依据 and in the printout.
 
 The rule check covers selected aspects of seven topics. It cannot establish general admissibility, jurisdiction, historical law or all special procedures. It never submits an application. The case-linked reference date is limited to the ordinary first reconsideration application for supported penalties. Do not rely on it to defer action.
 

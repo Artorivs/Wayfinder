@@ -34,10 +34,10 @@ export function Estimate({ item, entries }: { item: Item; entries: Entry[] }) {
   if (p.warning) return <p className="cue">{p.warning}</p>
   return (
     <div className="cue">
-      <strong>最晚申请复议：{p.end}（估算）</strong>
+      <strong>申请复议的最后日期：{p.end}（估算）</strong>
       <p>
-        {p.start} 的第二天起算 60 日，到 {p.nominal}
-        {p.end !== p.nominal ? '，遇节假日顺延' : ''}。请尽早申请，并向复议机关核实。
+        {p.start} 的次日起计算 60 日，至 {p.nominal}
+        {p.end !== p.nominal ? '，因节假日顺延' : ''}。请尽早申请，并向复议机关核实。
       </p>
     </div>
   )
@@ -45,11 +45,11 @@ export function Estimate({ item, entries }: { item: Item; entries: Entry[] }) {
 // Articles 24, 25, 27 and 28 of the Reconsideration Law.
 const authorities = [
   ['市、县政府的部门，如城管、市场监管', '同级人民政府'],
-  ['街道办事处', '设立它的区或市人民政府'],
+  ['街道办事处', '设立该街道办事处的区或市人民政府'],
   ['乡镇或下级人民政府', '上一级人民政府'],
   ['省级人民政府', '作出决定的省级人民政府'],
   ['国务院部门', '作出决定的国务院部门'],
-  ['海关、税务、金融、外汇管理、国家安全机关', '它的上一级主管部门'],
+  ['海关、税务、金融、外汇管理、国家安全机关', '其上一级主管部门'],
   ['司法局', '本级人民政府或上一级司法行政部门'],
 ]
 export function Authorities() {
@@ -57,9 +57,9 @@ export function Authorities() {
   return (
     <div>
       <label>
-        向谁申请复议？看决定书上盖章的机关
+        应向哪一机关申请复议？请查看决定书上加盖印章的机关
         <select value={v} onChange={(e) => set(e.target.value)}>
-          <option value="">选一类</option>
+          <option value="">请选择</option>
           {authorities.map(([name], i) => (
             <option key={i} value={i}>
               {name}
@@ -68,7 +68,9 @@ export function Authorities() {
         </select>
       </label>
       {v && (
-        <p role="status">一般向{authorities[Number(v)]![1]}申请。决定书上写明的，以决定书为准。</p>
+        <p role="status">
+          一般向{authorities[Number(v)]![1]}申请。决定书已载明复议机关的，以决定书为准。
+        </p>
       )}
     </div>
   )
@@ -131,7 +133,7 @@ function DateField({
         value={found[0]?.date ?? ''}
         onChange={(e) => change(setDate(entries, item.id, kind, e.target.value))}
       />
-      {found.length > 1 && '有多个日期，请到“材料”里核对。'}
+      {found.length > 1 && '存在多个日期，请在“材料”中核对。'}
     </label>
   )
 }
@@ -150,10 +152,12 @@ function Deadline({
   const start = startKind(item)
   return (
     <>
-      {kind && <DateField label="决定书上的日期" kind="决定作出" {...{ item, entries, change }} />}
+      {kind && (
+        <DateField label="决定书载明的日期" kind="决定作出" {...{ item, entries, change }} />
+      )}
       {kind === 'later' && (
         <label>
-          怎么收到决定书的？
+          决定书的送达方式
           <select
             value={Object.hasOwn(methodNames, item.method) ? item.method : ''}
             onChange={(e) => {
@@ -162,7 +166,7 @@ function Deadline({
               update({ method, clear: false })
             }}
           >
-            <option value="">公告、别人转交，或不清楚</option>
+            <option value="">公告送达、他人转交，或不清楚</option>
             {Object.entries(methodNames).map(([value, name]) => (
               <option key={value} value={value}>
                 {name}
@@ -172,10 +176,10 @@ function Deadline({
         </label>
       )}
       {kind === 'later' && start && (
-        <DateField label="收到的日期" kind={start} {...{ item, entries, change }} />
+        <DateField label="收到日期" kind={start} {...{ item, entries, change }} />
       )}
       <label>
-        已经申请复议或起诉了吗？
+        是否已申请复议或提起诉讼？
         <select
           value={item.proceeding}
           onChange={(e) => update({ proceeding: e.target.value, clear: false })}
@@ -194,11 +198,11 @@ function Deadline({
             checked={item.clear}
             onChange={(e) => update({ clear: e.target.checked })}
           />{' '}
-          {kind === 'later' && '我是收到决定书才知道的，'}
-          决定书写明了可以复议、向谁申请和多少日内申请，日期没有争议，也没有因生病、灾害等耽误
+          {kind === 'later' && '本人自收到决定书时起知悉该决定，'}
+          决定书已载明申请复议的权利、复议机关和申请期限，日期无争议，且不存在因疾病、灾害等原因耽误的情形
         </label>
       )}
-      {kind && !item.clear && <p>有一条不符合或说不准，就不要勾，直接问复议机关。</p>}
+      {kind && !item.clear && <p>上述任一事项不符合或不能确定的，请勿勾选，并向复议机关核实。</p>}
       <Estimate item={item} entries={entries} />
     </>
   )
@@ -242,7 +246,7 @@ export function Workspace({
   if (!items.length)
     return (
       <article>
-        <p>先在“问一问”里选一项。</p>
+        <p>请先在“情况核对”中选择一种情形。</p>
       </article>
     )
   return (
@@ -266,7 +270,7 @@ export function Workspace({
           <article>
             <h2>{entries.some((e) => e.id === draft.id) ? '修改材料' : '添加材料'}</h2>
             <label>
-              这是什么？
+              材料类型
               <select value={draft.kind} onChange={(e) => set({ ...draft, kind: e.target.value })}>
                 {kinds.map((s) => (
                   <option key={s} value={s}>
@@ -276,7 +280,7 @@ export function Workspace({
               </select>
             </label>
             <label>
-              日期（不清楚可不填）
+              日期（不清楚时可以留空）
               <input
                 type="date"
                 value={draft.date}
@@ -287,7 +291,7 @@ export function Workspace({
               说明
               <input
                 maxLength={120}
-                placeholder="如：快递签收单。不要写个人信息"
+                placeholder="例如：快递签收单。请勿填写个人信息"
                 value={draft.label}
                 onChange={(e) => set({ ...draft, label: e.target.value })}
               />
@@ -304,7 +308,7 @@ export function Workspace({
             </details>
             {items.length > 1 && (
               <>
-                <p>和哪一项有关？可多选。</p>
+                <p>请选择相关事项（可多选）。</p>
                 {items.map((item, i) => (
                   <button
                     key={item.id}
@@ -329,7 +333,7 @@ export function Workspace({
                 checked={draft.disputed}
                 onChange={(e) => set({ ...draft, disputed: e.target.checked })}
               />{' '}
-              内容或日期有矛盾，先不下结论
+              内容或日期存在矛盾，暂不作出结论
             </label>
             <button className="solid" onClick={save} disabled={!draft.links.length}>
               保存
@@ -338,12 +342,12 @@ export function Workspace({
           </article>
           <article>
             <h2>时间顺序</h2>
-            {!entries.length && <p>还没有材料。</p>}
+            {!entries.length && <p>尚未添加材料。</p>}
             {sorted.map((e) => (
               <div className="event" key={e.id}>
                 <small>
-                  {e.date || '日期不清楚'} · {kindNames[e.kind]}
-                  {e.disputed ? ' · 有矛盾' : ''}
+                  {e.date || '日期不详'} · {kindNames[e.kind]}
+                  {e.disputed ? ' · 存在矛盾' : ''}
                 </small>
                 {e.label && <div>{e.label}</div>}
                 {e.passage && (
@@ -355,7 +359,7 @@ export function Workspace({
                 )}
                 {items.length > 1 && (
                   <p>
-                    有关：
+                    相关事项：
                     {items
                       .map((a, i) => (e.links.includes(a.id) ? i + 1 : null))
                       .filter(Boolean)
@@ -365,7 +369,7 @@ export function Workspace({
                 <button onClick={() => load(e)}>修改</button>
                 <button
                   onClick={() => {
-                    if (confirm('删除这条材料？')) {
+                    if (confirm('是否删除该材料？')) {
                       change(entries.filter((x) => x.id !== e.id))
                       set(blank())
                     }
@@ -386,7 +390,7 @@ export function Workspace({
                 {items.length > 1 && i + 1 + ' · '}
                 {a.branches.map((x) => topics[x.topic]!.name).join(' / ')}
               </h2>
-              <button onClick={() => edit(i)}>改回答</button>
+              <button onClick={() => edit(i)}>修改回答</button>
             </div>
             {conflicts(a, entries).map((msg) => (
               <p key={msg} className="cue">
@@ -396,13 +400,13 @@ export function Workspace({
             <Deadline item={a} entries={entries} change={change} update={(p) => update(i, p)} />
             {!gate(a, entries) && (
               <>
-                <h3>接下来</h3>
+                <h3>后续步骤</h3>
                 <Path item={a} entries={entries} />
               </>
             )}
             <Authorities />
             <details>
-              <summary>依据和导出</summary>
+              <summary>法律依据与导出</summary>
               <References />
               <ExportPath item={a} entries={entries} index={i} />
             </details>
@@ -444,13 +448,13 @@ function ExportPath({ item, entries, index }: { item: Item; entries: Entry[]; in
       .join('')
     const blob = new Blob(
       [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="740" height="498" viewBox="0 0 740 498"><rect width="740" height="498" fill="#ffffff"/><g fill="#132f43" font-family="sans-serif" font-size="18"><text x="36" y="53" font-size="26">问津 · Wayfinder　／　接下来怎么做</text><text x="36" y="90">事项 ' +
+        '<svg xmlns="http://www.w3.org/2000/svg" width="740" height="498" viewBox="0 0 740 498"><rect width="740" height="498" fill="#ffffff"/><g fill="#132f43" font-family="sans-serif" font-size="18"><text x="36" y="53" font-size="26">问津 · Wayfinder　／　后续步骤</text><text x="36" y="90">事项 ' +
           (index + 1) +
           '　·　' +
           (gate(item, entries) ? '待核实' : topics[item.branches[item.chosen]!.topic]!.name) +
           '</text>' +
           lines +
-          '<text x="36" y="470" font-size="16">教学工具，不是法律意见。请另外核实期限和特别规定。</text></g></svg>',
+          '<text x="36" y="470" font-size="16">本工具仅供教学，不构成法律意见。请另行核实期限及特别规定。</text></g></svg>',
       ],
       { type: 'image/svg+xml' },
     )
@@ -481,7 +485,7 @@ function ExportPath({ item, entries, index }: { item: Item; entries: Entry[]; in
 
 function locate(note: string, passage: string) {
   const start = note.indexOf(passage)
-  if (start < 0) return '经过里没有这句话，请核对原件。'
-  if (note.indexOf(passage, start + 1) >= 0) return '经过里有多处相同，请多摘几个字。'
-  return '对应经过第 ' + note.slice(0, start).split('\n').length + ' 行。'
+  if (start < 0) return '事情经过中未找到该内容，请核对原件。'
+  if (note.indexOf(passage, start + 1) >= 0) return '事情经过中有多处相同内容，请增加摘录文字。'
+  return '对应事情经过第 ' + note.slice(0, start).split('\n').length + ' 行。'
 }

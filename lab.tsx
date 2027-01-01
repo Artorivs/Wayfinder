@@ -24,10 +24,10 @@ export function Lab({
     <>
       <div className="grid">
         <article>
-          <h2>复议之后，还有多少时间？</h2>
-          <p>这是练习，不影响你的案件。</p>
+          <h2>复议之后的期限</h2>
+          <p>本页仅供练习，不影响当前案件。</p>
           <label>
-            现在是哪种情形？
+            请选择情形？
             <select
               value={stage}
               onChange={(e) => {
@@ -63,7 +63,7 @@ export function Lab({
               disabled={!date}
               onChange={(e) => C(e.target.checked)}
             />{' '}
-            日期没有争议，文书写明了起诉权利和期限，也没有延长、中止等特殊情况
+            日期无争议，文书已载明起诉权利和期限，且不存在延长、中止等特殊情形
           </label>
         </article>
         <article>
@@ -75,10 +75,10 @@ export function Lab({
             {r.warning || (
               <>
                 <p>
-                  从 {r.start} 的第二天起算，到 {r.nominal}
-                  {r.nominal !== r.end ? '，遇节假日顺延' : ''}。
+                  从 {r.start} 的次日起计算，至 {r.nominal}
+                  {r.nominal !== r.end ? '，因节假日顺延' : ''}。
                 </p>
-                <strong>最后一天：{r.end}（估算）</strong>
+                <strong>最后日期：{r.end}（估算）</strong>
               </>
             )}
           </div>
@@ -102,9 +102,9 @@ export function Lab({
       </div>
       <article>
         <h2>方案对照 · {cases.length} / 3</h2>
-        <p>先存下当前回答，回去改一个答案，再存一次，就能并排比较。</p>
+        <p>请先保存当前方案，返回修修改回答后再次保存，即可并列比较。</p>
         <button disabled={!add || cases.length >= 3} onClick={add}>
-          存下当前回答
+          保存当前方案
         </button>
         <div className="cases">
           {cases.map((c, i) => (
@@ -128,7 +128,7 @@ export function Lab({
                         <p>
                           {result.path
                             .map(({ question: q, answer: n }) =>
-                              n === undefined || n === unsure ? '不确定' : q.options[n]![0],
+                              n === undefined || n === unsure ? '不能确定' : q.options[n]![0],
                             )
                             .join(' → ')}
                         </p>
@@ -137,7 +137,8 @@ export function Lab({
                   })}
                   <p>
                     是否已申请或起诉：{stageNames[item.proceeding]}
-                    {period(item, c.entries).end && `。最晚 ${period(item, c.entries).end}`}
+                    {period(item, c.entries).end &&
+                      `。申请复议的最后日期 ${period(item, c.entries).end}`}
                   </p>
                   {c.entries
                     .filter((e) => e.links.includes(item.id))

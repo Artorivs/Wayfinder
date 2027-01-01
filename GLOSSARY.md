@@ -38,7 +38,7 @@ An answer the person has selected for a particular question about one **Administ
 
 **Unresolved Fact（待核实事实）**  
 A material point the person has yet to answer or cannot establish.  
-_Avoid_ treating “不确定” as “否”.
+_Avoid_ treating “不能确定” as “否”.
 
 ### What the assessment means
 
@@ -70,7 +70,7 @@ An event that an applicable rule identifies as relevant to starting a particular
 
 ## Words on screen
 
-People using the app should not need this vocabulary. The screen says 决定或做法 for an act, 哪一种情况 for a characterisation and 要先申请行政复议 for a prior reconsideration requirement. The terms above are for documents, code and the 看依据 section.
+People using the app should not need this vocabulary. The screen says 决定或做法 for an act, 哪一种情况 for a characterisation and 应先申请行政复议 for a prior reconsideration requirement. The terms above are for documents, code and the 查看依据 section.
 
 ## Names in the code
 

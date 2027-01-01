@@ -23,19 +23,19 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         results=p.evaluate("""async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes[0].target])""")
         print('Accessibility',results,flush=True)
         assert not results,results
-    more=['保存案卷','法条','AI 追问','练习','推演对照']
+    more=['保存案卷','法律依据','AI 追问','练习','推演对照']
     def go(tab):
         if tab in more and not p.get_by_role('button',name=tab,exact=True).count():btn('更多')
         btn(tab)
     def date(name,value):p.get_by_label(name).fill(value)
     btn('罚款或其他处罚')
-    btn('是，当场开的决定书')
-    btn('估算复议期限')
+    btn('是，当场作出决定')
+    btn('估算申请期限')
     # An on-the-spot decision needs one date and no question about receipt.
-    assert p.get_by_label('怎么收到决定书的').count()==0
-    date('决定书上的日期','2026-08-02')
-    label('已经申请复议或起诉了吗').select_option(label='还没有')
-    label('决定书写明了').check()
+    assert p.get_by_label('决定书的送达方式').count()==0
+    date('决定书载明的日期','2026-08-02')
+    label('是否已申请复议或提起诉讼').select_option(label='尚未申请')
+    label('决定书已载明').check()
     check('2026-10-08')
     shot('time')
     btn('材料')
@@ -45,49 +45,49 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     check('示例 · 现场处罚决定')
     shot('records')
     btn('期限')
-    assert not label('决定书写明了').is_checked()
-    label('决定书写明了').check()
-    label('向谁申请复议').select_option(label='街道办事处')
-    check('设立它的区或市人民政府')
-    p.get_by_text('依据和导出').click()
+    assert not label('决定书已载明').is_checked()
+    label('决定书已载明').check()
+    label('应向哪一机关申请复议').select_option(label='街道办事处')
+    check('设立该街道办事处的区或市人民政府')
+    p.get_by_text('法律依据与导出').click()
     for kind in ['PNG','SVG']:
         with p.expect_download() as dl:
             btn('导出 '+kind)
         assert dl.value.path().stat().st_size>800
-    btn('问一问')
+    btn('情况核对')
     check('2026-10-08')
     p.pdf(path=out/'timeline.pdf',format='A4')
     # A later decision asks how and when it arrived.
-    btn('不是，过后才决定')
-    btn('估算复议期限')
-    label('怎么收到决定书的').select_option(label='邮寄，我签收了')
-    date('收到的日期','2026-08-07')
-    label('怎么收到决定书的').select_option(label='发到我指定的网上系统')
-    assert label('收到的日期').input_value()=='2026-08-07'
-    label('决定书写明了').check()
+    btn('否，事后作出决定')
+    btn('估算申请期限')
+    label('决定书的送达方式').select_option(label='邮寄送达，本人签收')
+    date('收到日期','2026-08-07')
+    label('决定书的送达方式').select_option(label='发送至本人指定的电子系统')
+    assert label('收到日期').input_value()=='2026-08-07'
+    label('决定书已载明').check()
     check('2026-10-08')
-    btn('改回答')
-    btn('是，当场开的决定书')
-    p.get_by_text('说不清，或材料有矛盾').click()
-    label('也可能是').select_option('force')
-    check('先确定是哪一种情况')
+    btn('修改回答')
+    btn('是，当场作出决定')
+    p.get_by_text('事实不明或材料矛盾').click()
+    label('其他可能的情形').select_option('force')
+    check('请先确定所属情形')
     assert p.locator('.result').count()==1
-    label('看过文书后，确定是').select_option('0')
-    label('材料前后矛盾').check()
-    check('材料有矛盾')
+    label('核对文书后，确定为').select_option('0')
+    label('材料前后不一致').check()
+    check('材料存在矛盾')
     shot('conflict')
-    label('材料前后矛盾').uncheck()
+    label('材料前后不一致').uncheck()
     go('保存案卷')
-    label('设一个密码').fill('example only password')
+    label('设置密码').fill('example only password')
     with p.expect_download() as download:
         btn('保存')
     path=Path(temp)/'test.wfc'
     download.value.save_as(path)
     btn('重新开始')
     go('保存案卷')
-    label('设一个密码').fill('example only password')
-    label('打开以前的案卷').set_input_files(path)
-    p.get_by_role('button',name='是，当场开的决定书',exact=True).wait_for()
+    label('设置密码').fill('example only password')
+    label('打开已保存的案卷').set_input_files(path)
+    p.get_by_role('button',name='是，当场作出决定',exact=True).wait_for()
     btn('期限与材料')
     btn('材料')
     check('示例 · 现场处罚决定')
@@ -95,7 +95,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     btn('不一定')
     check('答对 1')
     shot('learn')
-    for tab in ['问一问','期限与材料','English']+more:
+    for tab in ['情况核对','期限与材料','English']+more:
         go(tab)
         for width in [360,1200]:
             p.set_viewport_size({'width':width,'height':900})

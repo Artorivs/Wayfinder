@@ -567,7 +567,7 @@ blockquote {
 article > button {
   margin-top: 12px;
 }
-article > details:first-child {
+article > details:first-child > summary {
   margin-top: 0;
   padding-top: 0;
   border-top: 0;

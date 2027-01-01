@@ -1,6 +1,6 @@
 // Public application files only. Never intercept API traffic, case files or extraction.
 const key = 'wayfinder-' + self.registration.scope + '-'
-const cacheName = key + '1.1.0'
+const cacheName = key + '1.1.1'
 const files = ['Wayfinder.html', 'manifest.webmanifest', 'icon192.png', 'icon512.png']
 const urls = files.map((x) => new URL(x, self.registration.scope).href)
 const shell = urls[0]

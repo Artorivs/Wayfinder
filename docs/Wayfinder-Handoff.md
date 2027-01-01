@@ -4,9 +4,9 @@
 
 **Original design interview** — The owner accepted the domain model in Q51. The proposed visualisation in Q52 is still open. The owner requested a portable record for other models. Use this as background for the owner’s next request. There is no automatic instruction to restart an interview, change files or publish anything.
 
-## Current engineering snapshot · v1.1.0
+## Current engineering snapshot · v1.1.1
 
-Read CHANGELOG.md, README.md, GLOSSARY.md and docs/Verification.md first. The owner asked for fewer words, fewer terminology judgements for laypeople and a more direct website. Ask only what a person can see or remember, and keep legal terms behind 看依据. Question ids, option order and stored Chinese enum values are fixed because archives depend on them. Display names may change. GitHub Pages serves the main branch at https://artorivs.github.io/Wayfinder/ and index.html opens the app. Full localisation, live model validation, independent legal and security review, real-device accessibility and broader procedural coverage remain open. The source and current tests take precedence over earlier design notes.
+Read CHANGELOG.md, README.md, GLOSSARY.md and docs/Verification.md first. The owner asked for fewer words, fewer terminology judgements for laypeople and a more direct website. Ask only what a person can see or remember, and keep legal terms behind 查看依据. Question ids, option order and stored Chinese enum values are fixed because archives depend on them. Display names may change. The owner then asked for formal wording without 你 or 您. Omit the subject, or use 使用者 or 本人 where one is needed. GitHub Pages serves the main branch at https://artorivs.github.io/Wayfinder/ and index.html opens the app. Full localisation, live model validation, independent legal and security review, real-device accessibility and broader procedural coverage remain open. The source and current tests take precedence over earlier design notes.
 
 ## Previous engineering snapshot · v1.0.0
 
@@ -29,7 +29,7 @@ The owner asked for all feasible local work to be completed. This later build im
 
 ## 1. Purpose and deliverables
 
-Wayfinder helps users navigate administrative disputes in mainland China. Its first practical question is “我需要先申请行政复议吗？” The system should identify the relevant administrative act, ask for missing facts, explain the applicable rule and show what remains uncertain.
+Wayfinder helps users navigate administrative disputes in mainland China. Its first practical question is “我需应先申请行政复议吗？” The system should identify the relevant administrative act, ask for missing facts, explain the applicable rule and show what remains uncertain.
 
 The original coursework brief reads as follows.
 
@@ -92,7 +92,7 @@ The owner approved a graph model in Q51. Keep the following concepts separate an
 
 ## 4. Worked example for checking future designs
 
-> 城管拿走了我的货物，几天后我收到了罚款决定书。决定书上的日期比我签收的日期早。两件事可以一起处理吗？
+> 城管拿走了我的货物，几天后我收到了罚款决定书。决定书载明的日期比我签收的日期早。两件事可以一起处理吗？
 
 The removal is a reported event. “拿走” alone leaves its legal character unresolved. An inventory describing seizure may clarify that same event. The user’s earlier word “没收” does not establish another act. A later decision mentioning confiscation and a fine may require further analysis of the number of acts.
 

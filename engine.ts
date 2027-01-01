@@ -4,10 +4,10 @@ import type { Finding, Question } from './rules.ts'
 export type Act = { topic: string; answers: number[] }
 export type Step = { id: string; question: Question; answer?: number }
 export const labels = {
-  required: '要先申请行政复议',
-  limited: '一般不用先复议',
-  review: '需要找人核对',
-  unknown: '还缺信息',
+  required: '应先申请行政复议',
+  limited: '一般无须先行复议',
+  review: '建议咨询专业人员',
+  unknown: '信息尚不完整',
 }
 export const unsure = -1
 export function evaluate({ topic, answers }: Act) {
@@ -61,8 +61,11 @@ export function suggest(note: string) {
   return Object.keys(topics).filter((id) => topics[id]!.pattern.test(note))
 }
 export const examples = [
-  ['现场执法', '城管拿走了我的货物，后来又给我一张罚单。拿走物品时没有说明能否取回。'],
-  ['申请许可', '我申请了经营许可，窗口一直没给我答复。'],
+  [
+    '现场执法',
+    '城管执法人员拿走了我的货物，数日后又向我送达了罚款决定书。拿走物品时未说明能否取回。',
+  ],
+  ['申请许可', '我申请了经营许可，受理窗口一直没有答复。'],
   ['信息公开', '我申请公开征地材料，答复说部分内容不予公开。'],
   ['双重送达', '处罚决定先到电子系统，后又邮寄签收，两份回执日期不同。'],
   ['冻结账户', '我收到了冻结存款的决定，但没有收到罚款决定。'],
