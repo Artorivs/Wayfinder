@@ -1,0 +1,27 @@
+{
+  "review": {
+    "title": "行政复议法",
+    "since": "2024-01-01",
+    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_70518816df484be18f6b38fa295750bb.html"
+  },
+  "reg": {
+    "title": "行政复议法实施条例",
+    "since": "2026-07-01",
+    "url": "https://xzfy.moj.gov.cn/c/2026-05-13/523605.shtml"
+  },
+  "suit": {
+    "title": "行政诉讼法",
+    "since": "2017-07-01",
+    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html"
+  },
+  "force": {
+    "title": "行政强制法",
+    "since": "2012-01-01",
+    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_c5b6bfc45a5e45ca91b4a1ad2a1d2d93.html"
+  },
+  "penalty": {
+    "title": "行政处罚法",
+    "since": "2021-07-15",
+    "url": "https://www.samr.gov.cn/zfjcj/tzgg/art/2023/art_b19dcd23188b43bead02bf3a04c316b1.html"
+  }
+}

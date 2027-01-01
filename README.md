@@ -1,10 +1,45 @@
-# 问津 · Wayfinder 0.1.0
-下载后直接打开 Wayfinder.html。选择争议类型，核对事实，展开情景对照。仅供教学，不处理真实个人资料。
-Open Wayfinder.html directly. The single-file build runs offline. External source links require internet access. No server, API keys, telemetry, persistence or inference service.
+# 问津 · Wayfinder 0.3.0
+
+**问津于法，循理而行。** 仅供中国大陆行政争议教学与复议前置初筛。
+
+下载 [Wayfinder.html](Wayfinder.html) 后用浏览器打开。点击“现场执法”，分别添加行政强制和行政处罚。前者选“查封、扣押或冻结”，后者选“当场作出”，对照两项行为的前置判断。点击“显示推理”查阅法条，或展开“改变一个事实，比较结果”。请使用虚构材料。
+
+[使用说明与截图 · PDF](docs/Wayfinder-Guide.pdf) · [可编辑版 · Word](docs/Wayfinder-Guide.docx)
+
+## Run offline
+
+Download the raw HTML file and open it in a browser. It contains React, the decision graph and styles. Only optional statutory links need network access. There is no login, telemetry, saved case history, model call or deadline calculator. This prototype does not determine admissibility, jurisdiction, historical law or every special procedure.
+
+## What changed
+
+This release combines the rule-engine and adaptive interview milestones. Seven entry points share 11 questions and 25 terminal findings. Users can assess several acts independently, even in the same category. A narrative only suggests topics. Selecting answers controls the assessment. Editing the narrative never silently replaces answers. Revisit each affected act after edits.
+
+- [rules.ts](rules.ts) contains the prompts, typed citations, topic matchers and outcomes. [sources.json](sources.json) links to official texts and records effective dates. The baseline covers the selected rules as of 1 January 2027, with no historical version selection.
+- [engine.ts](engine.ts) follows question edges until a missing answer or finding. A change discards downstream answers in that act only. Hypotheticals run on a separate copy. An explicit unknown never becomes a negative finding.
+- [app.tsx](app.tsx) renders the interview, searchable source index, optional path trace and print report. Free text is omitted from reports. Structured answers can still be sensitive.
+- [Verification notes](docs/Verification.md) cover reproducibility, test scope and outstanding risks.
 
 ## Development
-Node 24. Run npm ci, npm test, npm run build. For offline UI smoke tests use Python Playwright with its Chromium installed and run python check.py from this folder. Screenshots go to the parent folder. Serve Wayfinder.html as index.html on a static host for a demonstration after review.
 
-rules.ts separates the three prompts and legal summaries from the React view. assess returns 0 for unresolved facts, 1 for a triggered prerequisite and 2 for a negative finding limited to this provision. Inputs use 0 or undefined for unknown, 1 for affirmative and 2 for the specified alternative. The test enumerates 27 combinations. This verifies branching only. Source links are embedded in app.tsx. No inference about general admissibility, limitation periods, special laws or historical cases is supported.
+Use Node.js 24 and npm. Run from the repository root.
 
-AI assistance covered source discovery, code generation, examples, testing and manual drafting. No independent professional sign-off. Before public release review legal content, rights, accessibility, privacy and deployment obligations. No online hosting or remote model is configured.
+```sh
+npm ci
+npm run check
+npm test
+npm run build
+```
+
+The build replaces Wayfinder.html. Optional browser checks need Python with Playwright and Chromium.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python check.py
+```
+
+Set CHROMIUM_PATH to select a Chromium executable. Set WF_OUTPUT to a directory outside this repository to retain screenshots and a sample printout.
+
+## Rights and scope
+
+[Non-commercial source licence](LICENSE.md) · [Runtime notices](THIRD-PARTY.txt). AI assisted development, source discovery, drafting and testing. This is a teaching prototype with no independent professional legal sign-off. Public deployment is outside this release.

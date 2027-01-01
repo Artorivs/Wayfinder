@@ -1,11 +1,11 @@
 {
   "name": "wayfinder",
-  "version": "0.1.0",
-  "description": "",
-  "main": "index.js",
+  "version": "0.3.0",
+  "description": "Offline administrative reconsideration screening for mainland China",
   "scripts": {
     "test": "node test.mjs",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "check": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",

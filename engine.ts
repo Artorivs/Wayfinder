@@ -1,0 +1,57 @@
+import { topics, questions, findings } from './rules.ts'
+import type { Finding, Question } from './rules.ts'
+
+export type Act = { topic: string; answers: number[] }
+export type Step = { id: string; question: Question; answer?: number }
+export const labels = {
+  required: '应先申请行政复议',
+  limited: '所查前置条件未满足',
+  review: '需人工核实',
+  unknown: '事实不足',
+}
+export const unsure = -1
+export function evaluate({ topic, answers }: Act) {
+  const path: Step[] = []
+  const start = Object.hasOwn(topics, topic) && topics[topic]
+  if (!start) throw Error('Unknown topic')
+  let id = start.start
+  const visited = new Set<string>()
+  while (questions[id]) {
+    if (visited.has(id)) throw Error('Cyclic questions')
+    visited.add(id)
+    const question = questions[id]!
+    const answer = answers[path.length]
+    path.push({ question, answer, id })
+    if (answer === undefined || answer === unsure) break
+    const edge = question.options[answer]
+    if (!edge || !Number.isInteger(answer)) throw Error('Invalid choice')
+    id = edge[1]
+  }
+  if (!questions[id] && !findings[id]) throw Error('Missing result')
+  const finding: Finding | undefined = findings[id]
+  const status: keyof typeof labels = finding?.status ?? 'unknown'
+  return {
+    path,
+    id,
+    status,
+    reason: finding?.reason ?? questions[id]!.hint,
+    basis: finding?.basis ?? questions[id]!.basis,
+  }
+}
+// Retain only the prefix still supported after changing a fact.
+export function choose(act: Act, depth: number, choice: number): Act {
+  if (!evaluate(act).path[depth]) throw Error('Invalid depth')
+  if (act.answers[depth] === choice) return act
+  const updated = { ...act, answers: [...act.answers.slice(0, depth), choice] }
+  evaluate(updated)
+  return updated
+}
+export function suggest(note: string) {
+  return Object.keys(topics).filter((id) => topics[id]!.pattern.test(note))
+}
+export const examples = [
+  ['现场执法', '城管拿走了我的货物，后来又给我一张罚单。拿走物品时没有说明能否取回。'],
+  ['申请许可', '我申请了经营许可，窗口一直没给我答复。'],
+  ['信息公开', '我申请公开征地材料，答复说部分内容不予公开。'],
+  ['土地权属', '土地权属确认决定改变了我原来登记的使用权范围。'],
+]
