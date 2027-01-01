@@ -5,6 +5,9 @@ import {
   branch,
   unbranch,
   relink,
+  setDate,
+  receiveBy,
+  dated,
   gate,
   period,
   route,
@@ -64,14 +67,17 @@ for (const patch of [
   { clear: false },
   { identified: false },
   { proceeding: '法院已受理' },
-  { method: '' },
   { chosen: -1 },
   { branches: [{ topic: 'penalty', answers: [-1] }] },
 ])
   assert.ok(period({ ...act, ...patch }, set).warning)
+// The way of receipt is asked only when the decision came later.
+assert.equal(period({ ...act, method: '' }, set).end, '2026-10-08')
+for (const method of ['', '当场作出'])
+  assert.ok(period({ ...later, method }, [...set, event('2026-08-03', '签收或拒收')]).warning)
 assert.equal(gate(branch(act, 'force'), set).length > 0, true)
 assert.equal(branch(act, 'penalty'), act)
-assert.equal(route({ ...act, proceeding: '法院已受理' }, set)[1], '同一行为不得再申请复议')
+assert.equal(route({ ...act, proceeding: '法院已受理' }, set)[1], '不能再就同一决定申请复议')
 assert.ok(
   !workday('2027-02-06') && workday('2027-02-14') && workday('2026-09-20') && workday('2027-05-08'),
 )
@@ -185,14 +191,14 @@ console.log('Simulations, mixed service, local routing, topic comparison and siz
   // Q51. A new name for the same removal never adds an act, and can be withdrawn.
   const renamed = branch(seizure, 'penalty')
   assert.equal(renamed.id, seizure.id)
-  assert.match(gate(renamed, []), /多种定性/)
+  assert.match(gate(renamed, []), /哪一种情况/)
   assert.deepEqual(unbranch(renamed, 1).branches, seizure.branches)
   assert.equal(gate(unbranch(renamed, 1), []), '')
   const three = { ...branch(renamed, 'taking'), chosen: 2 }
   assert.equal(unbranch(three, 0).chosen, 1)
   assert.equal(unbranch(three, 2).chosen, -1)
   assert.equal(unbranch(seizure, 0), seizure)
-  assert.match(gate({ ...seizure, identified: false }, []), /独立尚未确认/)
+  assert.match(gate({ ...seizure, identified: false }, []), /另一个决定/)
   const twice = { ...seizure, branches: [...seizure.branches, ...seizure.branches] }
   assert.throws(() => validate({ note: '', entries: [], items: [twice] }))
 
@@ -228,6 +234,29 @@ console.log('Simulations, mixed service, local routing, topic comparison and siz
   assert.deepEqual(snapshot, held)
 }
 console.log('Design interview cases Q51 to Q55 passed')
+// Dates typed into the short form become ordinary records.
+{
+  const made = '决定作出',
+    paper = '签收或拒收'
+  let list = setDate([], later.id, made, '2026-08-03')
+  list = setDate(list, later.id, paper, '2026-08-07')
+  assert.equal(period(later, list).end, '2026-10-08')
+  const online = receiveBy(list, later.id, '电子送达（指定系统）')
+  assert.equal(dated(online, later.id, paper).length, 0)
+  assert.equal(dated(online, later.id, '电子到达')[0].date, '2026-08-07')
+  assert.equal(setDate(list, later.id, paper, '').length, 1)
+  // A record shared with another act keeps its own date for that act.
+  const shared = [{ ...event('2026-08-03'), links: [later.id, 'other'] }]
+  const split = setDate(shared, later.id, made, '2026-08-04')
+  assert.equal(dated(split, 'other', made)[0].date, '2026-08-03')
+  assert.equal(dated(split, later.id, made)[0].date, '2026-08-04')
+  // Several records, or one with a description, are left for the person to settle.
+  const twice = [...list, event('2026-08-09', paper)].map((e) => ({ ...e, links: [later.id] }))
+  assert.equal(setDate(twice, later.id, paper, '2026-08-08'), twice)
+  const noted = list.map((e) => ({ ...e, label: '签收单' }))
+  assert.equal(receiveBy(noted, later.id, '电子送达（指定系统）'), noted)
+  assert.equal(setDate(noted, later.id, paper, '').length, 2)
+}
 // Names shown to readers and the cache key must move together.
 import { readFileSync } from 'node:fs'
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'))

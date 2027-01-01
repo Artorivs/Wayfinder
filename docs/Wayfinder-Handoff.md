@@ -4,9 +4,13 @@
 
 **Original design interview** — The owner accepted the domain model in Q51. The proposed visualisation in Q52 is still open. The owner requested a portable record for other models. Use this as background for the owner’s next request. There is no automatic instruction to restart an interview, change files or publish anything.
 
-## Current engineering snapshot · v1.0.0
+## Current engineering snapshot · v1.1.0
 
-Read CHANGELOG.md, README.md, GLOSSARY.md and docs/Verification.md first. This coursework release finishes the Q51 behaviour by asking how each new item relates to the current act, and fixes defects found in review. The repository is public and the owner has confirmed that this is intended. The QR points to it. No hosted service is configured. Full localisation, live model validation, independent legal and security review, real-device accessibility and broader procedural coverage remain open. The source and current tests take precedence over earlier design notes.
+Read CHANGELOG.md, README.md, GLOSSARY.md and docs/Verification.md first. The owner asked for fewer words, fewer terminology judgements for laypeople and a more direct website. Ask only what a person can see or remember, and keep legal terms behind 看依据. Question ids, option order and stored Chinese enum values are fixed because archives depend on them. Display names may change. GitHub Pages serves the main branch at https://artorivs.github.io/Wayfinder/ and index.html opens the app. Full localisation, live model validation, independent legal and security review, real-device accessibility and broader procedural coverage remain open. The source and current tests take precedence over earlier design notes.
+
+## Previous engineering snapshot · v1.0.0
+
+This coursework release finished the Q51 behaviour by asking how each new item relates to the current act, and fixed defects found in review. The repository is public and the owner has confirmed that this is intended. The QR points to it.
 
 ## Previous engineering snapshot · v0.9.9
 
@@ -84,7 +88,7 @@ The owner approved a graph model in Q51. Keep the following concepts separate an
 - Reuse safe question patterns. Never transfer one person’s facts or outcome to another case because wording is similar. Invalidate reused work when relevant facts, law, rule versions or model settings change.
 - Use temporary sessions by default. Future persistence should be opt-in and encrypted. Protect credentials, redact diagnostics and verify release integrity. Client-side executable code cannot be guaranteed secret on the user’s device.
 - The intended audiences are the public, professional users and students. Preserve accessible responsive layouts, keyboard support, light and dark themes, clear legal limitations and accurate AI disclosures.
-- The project uses a non-commercial source-available code licence. Original documentation and teaching examples use CC BY-NC 4.0. Third-party materials retain their own terms. The repository is now public. A hosted website remains an objective, subject to separate review and permission.
+- The project uses a non-commercial source-available code licence. Original documentation and teaching examples use CC BY-NC 4.0. Third-party materials retain their own terms. The repository is now public. GitHub Pages hosts a static copy. Wider public service remains subject to separate review.
 
 ## 4. Worked example for checking future designs
 
@@ -105,14 +109,14 @@ The example does not establish a deadline. A date printed on a document, the dat
 | Q54 · Conflicts | Keep competing accounts with their sources. Ask a focused follow-up and suspend only affected conclusions. | The person reports silence but a letter appears to refuse the same request. |
 | Q55 · Release criteria | Require reviewed examples, date-boundary tests, an offline demo and a report identifying unresolved dates. | Does correcting one date preserve another act and its comparison? |
 
-### Behaviour in v1.0.0
+### Behaviour since v1.0.0
 
 Each test case above is a regression check at the end of verify.mjs. This records what the build does. It does not record owner approval of Q52 to Q55.
 
 | Question | Current behaviour |
 | --- | --- |
 | Q51 · accepted | A new item is another act, another reading of the current act, or an unconfirmed entry whose finding is withheld. |
-| Q52 | Separate views for evidence, route and timeline. An untriggered rule never produces an instruction to sue. |
+| Q52 | Deadlines and next steps share one view, with records beside it. An untriggered rule never produces an instruction to sue. |
 | Q53 | A printed date earlier than receipt is accepted. A different date of knowledge, or a missing service date, withholds the estimate. |
 | Q54 | A disputed record suspends the linked acts only. The person marks the dispute. Contradictions in free text are not detected. |
 | Q55 | Correcting a service date clears the confirmation for that act. Other acts and saved comparisons are unchanged. |

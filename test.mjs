@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { topics, questions, findings, sources, common } from './rules.ts'
-import { choose, evaluate, suggest, unsure } from './engine.ts'
+import { choices, choose, evaluate, suggest, unsure } from './engine.ts'
 
 const seen = new Set(),
   ends = new Set()
@@ -78,6 +78,16 @@ for (const [topic, answers, status] of cases)
 assert.ok(suggest('城管拿走货物').includes('force'))
 assert.equal(evaluate(choose({ topic: 'info', answers: [0, 0] }, 0, 2)).status, 'unknown')
 assert.throws(() => evaluate({ topic: 'missing', answers: [] }))
+// The screen merges answers only when they lead to the same place.
+for (const q of Object.values(questions))
+  for (const { name, i } of choices(q.options.map(([n]) => n)))
+    for (const [other, next] of q.options) if (other === name) assert.equal(next, q.options[i][1])
+assert.equal(choices(['a', 'a', 'b'], 1)[0].pressed, true)
+// Plain wording on screen. Legal categories stay with the sources.
+const jargon = /定性|前置|履职|受理日|起算|管辖|适格|程序状态/
+for (const q of Object.values(questions))
+  assert.ok(!jargon.test(q.title + q.hint + q.options.map(([n]) => n).join()), q.title)
+for (const f of Object.values(findings)) assert.ok(!jargon.test(f.reason), f.reason)
 console.log({
   paths,
   incomplete,

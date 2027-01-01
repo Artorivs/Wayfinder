@@ -4,9 +4,17 @@ import type { Stage } from './simulation.ts'
 import { sources, topics } from './rules.ts'
 import { References } from './workspace.tsx'
 import type { Dossier } from './model.ts'
-import { gate, route, period } from './model.ts'
-import { evaluate, labels, unsure } from './engine.ts'
-export function Lab({ cases, drop }: { cases: Dossier[]; drop: (i: number) => void }) {
+import { gate, kindNames, route, period, stageNames } from './model.ts'
+import { evaluate, unsure } from './engine.ts'
+export function Lab({
+  cases,
+  add,
+  drop,
+}: {
+  cases: Dossier[]
+  add?: () => void
+  drop: (i: number) => void
+}) {
   const [stage, S] = useState<Stage>('uphold')
   const [date, D] = useState('')
   const [checked, C] = useState(false)
@@ -16,11 +24,10 @@ export function Lab({ cases, drop }: { cases: Dossier[]; drop: (i: number) => vo
     <>
       <div className="grid">
         <article>
-          <small>程序推演　/　独立练习</small>
-          <h2>复议之后，下一步是什么？</h2>
-          <p>仅比较假设，不读取或改写当前案卷。切换情形后请重新输入日期。</p>
+          <h2>复议之后，还有多少时间？</h2>
+          <p>这是练习，不影响你的案件。</p>
           <label>
-            程序情形
+            现在是哪种情形？
             <select
               value={stage}
               onChange={(e) => {
@@ -56,11 +63,10 @@ export function Lab({ cases, drop }: { cases: Dossier[]; drop: (i: number) => vo
               disabled={!date}
               onChange={(e) => C(e.target.checked)}
             />{' '}
-            已核实起算事件、期限告知和程序条件，排除最终裁决、特别期限、最长时限、中止、扣除、延长与其他例外
+            日期没有争议，文书写明了起诉权利和期限，也没有延长、中止等特殊情况
           </label>
         </article>
         <article>
-          <small>核对要点</small>
           <h2>
             {span === 'sixMonths' ? '六个月' : span + ' 日'} · {scenarios[stage][0]}
           </h2>
@@ -69,14 +75,14 @@ export function Lab({ cases, drop }: { cases: Dossier[]; drop: (i: number) => vo
             {r.warning || (
               <>
                 <p>
-                  起算事件 {r.start}，当日不计。原末日 {r.nominal}。
+                  从 {r.start} 的第二天起算，到 {r.nominal}
+                  {r.nominal !== r.end ? '，遇节假日顺延' : ''}。
                 </p>
-                <strong>参考届满日　{r.end}</strong>
-                {r.nominal !== r.end && <p>末日按全国休假安排顺延。</p>}
+                <strong>最后一天：{r.end}（估算）</strong>
               </>
             )}
           </div>
-          <p>仅覆盖 2026 年 7 月至 2027 年底。尽快核实，不据此等待或判断逾期。</p>
+          <p>请尽早办理，并向法院或复议机关核实。</p>
           <div className="refs">
             {(
               [
@@ -95,10 +101,11 @@ export function Lab({ cases, drop }: { cases: Dossier[]; drop: (i: number) => vo
         </article>
       </div>
       <article>
-        <h2>整案对照 · {cases.length} / 3</h2>
-        <p>
-          在“案件分析”选择“保留对照”，改答后再次保留。仅在本页内存中比较。清空、恢复案卷或刷新会删除全部对照。
-        </p>
+        <h2>方案对照 · {cases.length} / 3</h2>
+        <p>先存下当前回答，回去改一个答案，再存一次，就能并排比较。</p>
+        <button disabled={!add || cases.length >= 3} onClick={add}>
+          存下当前回答
+        </button>
         <div className="cases">
           {cases.map((c, i) => (
             <section key={i}>
@@ -108,20 +115,20 @@ export function Lab({ cases, drop }: { cases: Dossier[]; drop: (i: number) => vo
               {c.items.map((item, j) => (
                 <div className="event" key={item.id}>
                   <strong>
-                    行为 {j + 1} · {gate(item, c.entries) || route(item, c.entries).join(' → ')}
+                    {j + 1} · {gate(item, c.entries) || route(item, c.entries).join(' → ')}
                   </strong>
                   {item.branches.map((a, k) => {
                     const result = evaluate(a)
                     return (
                       <details key={k} open>
                         <summary>
-                          {k === item.chosen ? '选定' : '假设'} · {topics[a.topic]!.name} ·{' '}
-                          {labels[result.status]}
+                          {k === item.chosen ? '' : '如果是'}
+                          {topics[a.topic]!.name} · {result.title}
                         </summary>
                         <p>
                           {result.path
                             .map(({ question: q, answer: n }) =>
-                              n === undefined || n === unsure ? '待核实' : q.options[n]![0],
+                              n === undefined || n === unsure ? '不确定' : q.options[n]![0],
                             )
                             .join(' → ')}
                         </p>
@@ -129,13 +136,14 @@ export function Lab({ cases, drop }: { cases: Dossier[]; drop: (i: number) => vo
                     )
                   })}
                   <p>
-                    {item.proceeding || '受理状态待核'}　{period(item, c.entries).end}
+                    是否已申请或起诉：{stageNames[item.proceeding]}
+                    {period(item, c.entries).end && `。最晚 ${period(item, c.entries).end}`}
                   </p>
                   {c.entries
                     .filter((e) => e.links.includes(item.id))
                     .map((e) => (
                       <p key={e.id}>
-                        {e.date} {e.kind} · {e.label} {e.passage}
+                        {e.date} {kindNames[e.kind]} {e.label} {e.passage}
                       </p>
                     ))}
                 </div>

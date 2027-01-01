@@ -107,22 +107,12 @@ a {
   background: #132f43;
   color: white;
   border-radius: 16px;
-  position: relative;
-  overflow: hidden;
   padding: 25px 4%;
-}
-.hero small {
-  color: #e9ca95;
+  margin-bottom: 16px;
 }
 .hero div {
   color: #d8e6e6;
   font-size: 14px;
-}
-.hero svg {
-  position: absolute;
-  height: 100%;
-  right: 0;
-  top: 0;
 }
 h1 {
   font-size: clamp(22px, 3vw, 34px);
@@ -289,9 +279,6 @@ summary {
   }
 }
 @media (max-width: 850px) {
-  svg {
-    display: none;
-  }
   .grid {
     display: block;
   }
@@ -557,4 +544,31 @@ blockquote {
   header {
     gap: 8px;
   }
+}
+.picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 8px;
+}
+.picker button,
+.answers button {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 16px;
+  text-align: left;
+}
+.answers {
+  display: grid;
+  gap: 8px;
+}
+.more {
+  flex-basis: 100%;
+}
+article > button {
+  margin-top: 12px;
+}
+article > details:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }

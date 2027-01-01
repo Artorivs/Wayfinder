@@ -1,5 +1,15 @@
 # Release history
 
+## 1.1.0 · 2027-01-02 · Plain language
+
+- The first screen asks one question with seven choices. Writing an account is optional and folded away. Less used tools are under 更多.
+- Questions ask what a person can see or remember, such as the title of a document. Legal categories, articles and the reasoning trace are behind 看依据 and stay in the printout.
+- Results are one short heading and one reason. Unclear cases point to the 12348 legal service hotline. A matter that is not yet overdue, or has not been applied for, now says so in the heading.
+- Dates are entered in a short form for each decision instead of linked event records. On-the-spot decisions no longer ask how the document arrived. The evidence filter was removed. Records remain under 材料.
+- The website root opens the app directly.
+- Cited the sources of the time limits shown in the questions: Article 42 of the Administrative Licensing Law and Article 33 of the Regulations on Open Government Information.
+- The WF-0.8 archive format and the meaning of saved answers are unchanged.
+
 ## 1.0.0 · 2027-01-02 · Coursework release
 
 - Adding an item now asks whether it is another act, another reading of the current act, or not yet known. Before, a repeated topic or an already ambiguous item was added as a second act without asking.

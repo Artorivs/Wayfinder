@@ -4,10 +4,10 @@ import type { Finding, Question } from './rules.ts'
 export type Act = { topic: string; answers: number[] }
 export type Step = { id: string; question: Question; answer?: number }
 export const labels = {
-  required: '应先申请行政复议',
-  limited: '所查前置条件未满足',
-  review: '需人工核实',
-  unknown: '事实不足',
+  required: '要先申请行政复议',
+  limited: '一般不用先复议',
+  review: '需要找人核对',
+  unknown: '还缺信息',
 }
 export const unsure = -1
 export function evaluate({ topic, answers }: Act) {
@@ -34,6 +34,7 @@ export function evaluate({ topic, answers }: Act) {
     path,
     id,
     status,
+    title: finding?.title ?? labels[status],
     reason: finding?.reason ?? questions[id]!.hint,
     basis: finding?.basis ?? questions[id]!.basis,
   }
@@ -45,6 +46,16 @@ export function choose(act: Act, depth: number, choice: number): Act {
   const updated = { ...act, answers: [...act.answers.slice(0, depth), choice] }
   evaluate(updated)
   return updated
+}
+// Answers with identical wording appear once. The first index stands for all of them.
+export function choices(names: string[], answer?: number) {
+  return names
+    .map((name, i) => ({
+      name,
+      i,
+      pressed: answer !== undefined && answer >= 0 && names[answer] === name,
+    }))
+    .filter(({ name }, i) => names.indexOf(name) === i)
 }
 export function suggest(note: string) {
   return Object.keys(topics).filter((id) => topics[id]!.pattern.test(note))

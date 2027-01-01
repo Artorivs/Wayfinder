@@ -24,6 +24,19 @@ export const kinds = [
   '复议受理',
   '起诉受理',
 ]
+// Stored values above stay fixed for earlier case files. These are the words on screen.
+export const kindNames: Record<string, string> = {
+  事实经过: '发生的事',
+  决定作出: '作出决定',
+  签收或拒收: '当面或邮寄收到',
+  电子到达: '网上收到',
+  知悉: '知道这件事',
+  提出申请: '提出申请',
+  证据材料: '证据',
+  法律关系: '权利或关系',
+  复议受理: '复议已受理',
+  起诉受理: '法院已受理',
+}
 export type Entry = {
   id: string
   kind: string
@@ -89,15 +102,15 @@ export function conflicts(item: Item, entries: Entry[]) {
   const made = dates('决定作出')
   for (const kind of ['决定作出', '签收或拒收', '电子到达', '知悉', '复议受理', '起诉受理']) {
     const list = dates(kind)
-    if (list.length > 1) reasons.push(kind + '存在多个日期，请区分重复送达与记载错误')
+    if (list.length > 1) reasons.push(kindNames[kind] + '有两个不同日期，请核对是重复送达还是记错')
     if (
       ['签收或拒收', '电子到达', '知悉'].includes(kind) &&
       made.some((d) => list.some((day) => day < d))
     )
-      reasons.push(kind + '早于决定作出')
+      reasons.push(kindNames[kind] + '的日期早于作出决定的日期')
   }
   if (dates('电子到达').some((d) => dates('签收或拒收').some((day) => d !== day)))
-    reasons.push('电子与纸质送达日期不同，须核实效力')
+    reasons.push('网上和纸质收到的日期不同，请核对以哪个为准')
   if (
     linked.some(
       (e) =>
@@ -105,32 +118,32 @@ export function conflicts(item: Item, entries: Entry[]) {
         (e.kind === '起诉受理' && item.proceeding !== '法院已受理'),
     )
   )
-    reasons.push('受理记录与程序状态不符或尚未核实')
-  if (item.conflict || linked.some((e) => e.disputed)) reasons.push('用户标记了争议')
+    reasons.push('受理记录和你填的进度对不上')
+  if (item.conflict || linked.some((e) => e.disputed)) reasons.push('你标记了有矛盾')
   return reasons
 }
 export function disputed(item: Item, entries: Entry[]) {
   return conflicts(item, entries).length > 0
 }
 export function gate(i: Item, entries: Entry[]) {
-  if (disputed(i, entries)) return '材料有冲突，核对来源与日期'
-  if (!i.identified) return '行为是否独立尚未确认'
-  if (!i.branches[i.chosen]) return '存在多种定性，先确认适用分支'
+  if (disputed(i, entries)) return '材料有矛盾，先核对'
+  if (!i.identified) return '还没确定是不是另一个决定'
+  if (!i.branches[i.chosen]) return '先确定是哪一种情况'
   return ''
 }
 export function route(i: Item, entries: Entry[]) {
   const pending = gate(i, entries)
-  if (pending) return [pending, '仅比较假设', '保留其他行为的判断']
+  if (pending) return [pending, '补材料或找人核对', '再定下一步']
   if (i.proceeding === '复议已受理且进行中')
-    return ['复议已受理', '复议期间不得对同一行为起诉', '核对复议结果及后续期限']
+    return ['复议正在进行', '期间不能就同一决定起诉', '收到结果后看起诉期限']
   if (i.proceeding === '法院已受理')
-    return ['法院已受理', '同一行为不得再申请复议', '核实案件状态及特别程序']
+    return ['法院已受理', '不能再就同一决定申请复议', '按法院通知办理']
   const r = evaluate(i.branches[i.chosen]!)
   return r.status === 'required'
-    ? ['命中前置规定', '先申请行政复议', '不服时核查能否起诉及期限']
+    ? ['先申请行政复议', '等复议决定', '不服，再看能否起诉']
     : r.status === 'limited'
-      ? ['本项未触发', '查其他前置规定及受案范围', '条件具备时比较复议与诉讼']
-      : [r.status === 'unknown' ? '补充事实' : '人工核实', '核实适用条文', '暂缓确定路径']
+      ? ['确认没有特别规定', '比较复议和起诉', '选一个，按期申请']
+      : [r.status === 'unknown' ? '补上缺的信息' : '找人核对', '弄清适用的规定', '再定下一步']
 }
 export function validDate(s: string) {
   return (
@@ -178,46 +191,100 @@ export const methods: Record<string, string> = {
   '邮寄送达（已核实签收）': '签收或拒收',
   '电子送达（指定系统）': '电子到达',
 }
+export const methodNames: Record<string, string> = {
+  '直接送达（签收或拒收）': '当面交给我，包括我拒收',
+  '邮寄送达（已核实签收）': '邮寄，我签收了',
+  '电子送达（指定系统）': '发到我指定的网上系统',
+}
+export const stageNames: Record<string, string> = {
+  '': '不清楚，或刚提交',
+  尚未受理: '还没有',
+  复议已受理且进行中: '复议正在进行',
+  法院已受理: '法院已受理',
+}
+// Which penalty period may be estimated, if any.
+export function penalty(i: Item) {
+  const act = i.branches[i.chosen]
+  const id = act && evaluate(act).id
+  return id === 'onSpot' || id === 'later' ? id : ''
+}
+// An on-the-spot penalty starts the period itself. Otherwise the way it was served decides.
+export function startKind(i: Item) {
+  return penalty(i) === 'onSpot'
+    ? '决定作出'
+    : i.method === '当场作出'
+      ? undefined
+      : methods[i.method]
+}
+export function dated(entries: Entry[], id: string, kind: string) {
+  return entries.filter((e) => e.kind === kind && e.links.includes(id))
+}
+// Fill in one date for one act. Records shared with other acts are left as they are.
+export function setDate(entries: Entry[], id: string, kind: string, date: string): Entry[] {
+  const [old, ...more] = dated(entries, id, kind)
+  if (more.length) return entries
+  const shared = old && old.links.length > 1
+  const rest = old
+    ? entries.flatMap((e) =>
+        e !== old ? [e] : shared ? [{ ...e, links: e.links.filter((l) => l !== id) }] : [],
+      )
+    : entries
+  if (!date && !old?.label && !old?.passage) return rest
+  const base = old ?? { kind, label: '', disputed: false }
+  return [...rest, { ...base, id: old && !shared ? old.id : uuid(), date, links: [id] }]
+}
+// When only the way of receipt changes, an unlabelled date already filled in moves with it.
+export function receiveBy(entries: Entry[], id: string, method: string): Entry[] {
+  const next = methods[method]
+  const found = ['签收或拒收', '电子到达'].flatMap((kind) => dated(entries, id, kind))
+  const [old] = found
+  if (!next || !old || found.length > 1 || old.kind === next || old.label || old.passage)
+    return entries
+  return setDate(setDate(entries, id, old.kind, ''), id, next, old.date)
+}
 export type Period = { warning: string; start?: string; nominal?: string; end?: string }
 export function period(i: Item, entries: Entry[]): Period {
   const block = gate(i, entries)
   if (block) return { warning: block }
-  if (i.proceeding !== '尚未受理') return { warning: '请确认程序状态。已受理案件应另核期限。' }
-  const result = evaluate(i.branches[i.chosen]!)
-  if (!['onSpot', 'later'].includes(result.id))
-    return { warning: '仅测算普通处罚决定首次申请复议的情形。履职、其他行为与诉讼期限另核。' }
-  if (!Object.hasOwn(methods, i.method) || (result.id === 'onSpot') !== (i.method === '当场作出'))
-    return { warning: '选择与作答一致的作出或送达方式。' }
+  if (i.proceeding !== '尚未受理')
+    return { warning: '先回答是否已经申请复议或起诉。已经开始的，期限要另外核实。' }
+  if (!penalty(i))
+    return {
+      warning:
+        '这里只能估算处罚的复议期限。其他情况一般也是 60 日，但起算日不同，请尽快问复议机关。',
+    }
+  const kind = startKind(i)
+  if (!kind) return { warning: '先选怎么收到决定书。' }
   const linked = entries.filter((e) => e.links.includes(i.id))
   if (linked.some((e) => ['复议受理', '起诉受理', '提出申请'].includes(e.kind)))
-    return { warning: '已有申请或受理记录，须核对程序进度。' }
+    return { warning: '已经申请过，期限要另外核实。' }
   const dates = (k: string) => linked.filter((e) => e.kind === k).map((e) => e.date)
   const made = dates('决定作出'),
-    trigger = dates(methods[i.method]!)
+    trigger = dates(kind)
   if (made.length !== 1 || trigger.length !== 1 || !validDate(made[0]!) || !validDate(trigger[0]!))
-    return { warning: '请为本行为关联唯一且有日期的决定作出记录，另按送达方式补充起算记录。' }
+    return { warning: '填好日期后显示。' }
   const start = trigger[0]!
   if (made[0]! < '2026-07-01' || made[0]! > start || dates('知悉').some((d) => d !== start))
-    return { warning: '存在旧案、日期冲突或不同知悉日，需单独核查。' }
-  if (!i.clear) return { warning: '请先核实告知、起算依据与特殊情形。' }
+    return { warning: '决定早于 2026 年 7 月，或日期对不上，请找人核实。' }
+  if (!i.clear) return { warning: '勾选上面的确认后显示。' }
   return until(start, 60)
 }
 export function until(start: string, span: number | 'sixMonths'): Period {
   if (!validDate(start) || start < '2026-07-01' || start > '2027-12-31')
-    return { warning: '起算事件超出日历或日期无效。' }
+    return { warning: '日期无效，或不在 2026 年 7 月至 2027 年底之间。' }
   let nominal: string
   if (span === 'sixMonths') {
     const d = new Date(start)
     const day = d.getUTCDate()
     d.setUTCMonth(d.getUTCMonth() + 6)
-    if (d.getUTCDate() !== day) return { warning: '目标月份无对应日，请单独核实月末规则。' }
+    if (d.getUTCDate() !== day) return { warning: '到期月份没有这一天，请单独核实。' }
     nominal = d.toISOString().slice(0, 10)
   } else nominal = addDays(start, span)
-  if (nominal > '2027-12-31') return { warning: '届满日期超出已核对日历。' }
+  if (nominal > '2027-12-31') return { warning: '最后一天在 2027 年以后，暂不能估算。' }
   let end = nominal
   while (!workday(end)) {
     end = addDays(end, 1)
-    if (end > '2027-12-31') return { warning: '顺延超出日历。' }
+    if (end > '2027-12-31') return { warning: '最后一天在 2027 年以后，暂不能估算。' }
   }
   return { warning: '', start, nominal, end }
 }

@@ -10,7 +10,7 @@ This educational build is intended for fictional cases. Do not use confidential,
 
 ## Publication checklist
 
-The source code is public. Before offering a hosted service, review source currency, special procedures and limits, legal advice boundaries, accessibility and supported browsers. Identify the operator, contact channel and actual processors. Verify notice, consent, withdrawal, retention, deletion, incident response, cross-border processing and AI labelling obligations for the intended deployment. Review third-party rights and naming. No live service terms, operator identity, compliance approval or completed external audit are represented by this prototype.
+The source code is public. GitHub Pages serves a static copy of the app at https://artorivs.github.io/Wayfinder/. It has no accounts, server-side processing or analytics of its own. GitHub, as the host, may log requests. Before offering it as a service beyond teaching, review source currency, special procedures and limits, legal advice boundaries, accessibility and supported browsers. Identify the operator, contact channel and actual processors. Verify notice, consent, withdrawal, retention, deletion, incident response, cross-border processing and AI labelling obligations for the intended deployment. Review third-party rights and naming. No live service terms, operator identity, compliance approval or completed external audit are represented by this prototype.
 
 ## Release review
 
