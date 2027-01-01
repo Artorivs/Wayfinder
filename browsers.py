@@ -17,7 +17,8 @@ with sync_playwright() as pw:
         def check(s):
             assert s in page.locator('body').inner_text(),s
         page.keyboard.press('Tab')
-        assert page.locator(':focus').count()==1
+        # WebKit can report the new focus a moment after the key press. Fails if it never comes.
+        page.wait_for_function('document.activeElement?.matches("button")')
         button('罚款或其他处罚').click()
         button('是，当场开的决定书').click()
         button('更多').click()
