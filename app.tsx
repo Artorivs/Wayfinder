@@ -1,3 +1,7 @@
+import { Workspace, Path, Estimate, References } from './workspace.tsx'
+import { Assistant, Files, Learn } from './extras.tsx'
+import { fresh, branch, gate } from './model.ts'
+import type { Item, Entry } from './model.ts'
 import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { questions, topics, sources, reviewed, common } from './rules.ts'
@@ -114,20 +118,36 @@ function Compare({ act }: { act: Act }) {
     </details>
   )
 }
-function Result({ act, index, detail }: { act: Act; index: number; detail: boolean }) {
+function Result({
+  act,
+  index,
+  detail,
+  item,
+  entries,
+}: {
+  act: Act
+  index: number
+  detail: boolean
+  item: Item
+  entries: Entry[]
+}) {
   const r = evaluate(act)
+  const blocked = gate(item, entries)
+  const paused = !!blocked || ['复议已受理且进行中', '法院已受理'].includes(item.proceeding)
   return (
-    <section className={'result ' + r.status}>
+    <section className={'result ' + (paused ? 'review' : r.status)}>
       <small>
-        行为 {index + 1}　/　{topics[act.topic]!.name}
+        {item.identified ? '行为' : '待核事项'} {index + 1}　/　{topics[act.topic]!.name}
       </small>
-      <h3>{labels[r.status]}</h3>
+      <h3>{blocked ? '待核实 · ' + blocked : paused ? '已进入程序' : labels[r.status]}</h3>
+      <Path item={item} entries={entries} />
+      {paused && <p>以下仅为所选定性假设，不能据此采取程序行动。</p>}
       {r.status === 'unknown' && <b>待确认：{questions[r.id]!.title}</b>}
-      <p>{r.reason}</p>
-      {r.status === 'required' && (
+      {!paused && <p>{r.reason}</p>}
+      {!paused && r.status === 'required' && (
         <div className="flow">申请复议　→　收到决定后核对起诉条件与期限（注意最终裁决例外）</div>
       )}
-      {r.status === 'limited' && (
+      {!paused && r.status === 'limited' && (
         <div className="flow">仍须排查特别规定，不能据此断定可直接起诉。</div>
       )}
       <Sources refs={r.basis} />
@@ -152,37 +172,89 @@ function Result({ act, index, detail }: { act: Act; index: number; detail: boole
           {[...r.path.map((s) => s.id), ...(r.status === 'unknown' ? [] : [r.id])].join(' → ')}
         </small>
       </div>
+      {item.branches.length > 1 && (
+        <div>
+          {item.branches.map((b) => (
+            <p key={b.topic}>
+              若按{topics[b.topic]!.name}核对 · {labels[evaluate(b).status]}
+            </p>
+          ))}
+        </div>
+      )}
       <Compare act={act} />
+      {item.method && (
+        <>
+          <Estimate item={item} entries={entries} />
+          <References />
+        </>
+      )}
     </section>
   )
 }
 function App() {
   const [note, setNote] = useState('')
-  const [acts, setActs] = useState<Act[]>([])
+  const [items, setItems] = useState<Item[]>([])
+  const [entries, setEntries] = useState<Entry[]>([])
+  const [focus, setFocus] = useState(0)
+  const acts = items.map((i) => i.branches[i.chosen] ?? i.branches[0]!)
+  function update(index: number, patch: Partial<Item>) {
+    setItems(items.map((i, j) => (j === index ? { ...i, ...patch } : i)))
+  }
+  function edit(i: number) {
+    select(i)
+    setFocus(Math.max(0, items[i]?.chosen ?? 0))
+    setView('案件分析')
+  }
   const [active, select] = useState(0)
   const [view, setView] = useState('案件分析')
   const [detail, toggle] = useState(false)
   const [example, setExample] = useState('')
   const suggestions = suggest(note)
-  const current = acts[active]
+  const item = items[active]
+  const current = item?.branches[focus]
   function reset(next = '') {
     if ((acts.length || note) && !window.confirm('清空本页案情和已选答案？')) return
     setNote(next)
-    setActs([])
+    setItems([])
+    setEntries([])
+    setFocus(0)
+    toggle(false)
     select(0)
     setExample(next)
     setView('案件分析')
   }
   function add(topic: string) {
-    select(acts.length)
-    setActs([...acts, { topic, answers: [] }])
+    if (items.length >= 100) return alert('本案最多 100 项')
+    if (
+      item &&
+      item.identified &&
+      item.branches.length === 1 &&
+      !item.conflict &&
+      item.branches[0]!.topic !== topic
+    ) {
+      if (
+        confirm(
+          '这是另一项独立行为吗？选择“确定”新增，选择“取消”返回。若只是同一行为的不同定性，请在下方添加候选定性。',
+        ) === false
+      )
+        return
+    }
+    select(items.length)
+    setFocus(0)
+    setItems([...items, fresh(topic)])
   }
   function remove() {
-    if (!window.confirm('移除当前行为及其答案？')) return
-    setActs(acts.filter((_, i) => i !== active))
-    select(Math.max(0, active - 1))
+    if (!window.confirm('移除当前行为、答案及仅与它关联的记录？')) return
+    setItems(items.filter((_, i) => i !== active))
+    setEntries(
+      entries
+        .map((e) => ({ ...e, links: e.links.filter((x) => x !== item?.id) }))
+        .filter((e) => e.links.length),
+    )
+    select(0)
+    setFocus(0)
   }
-  const views = ['案件分析', '法条索引']
+  const views = ['案件分析', '法条索引', '路径与日期', '案卷与文书', 'AI 追问', '教学练习']
   return (
     <>
       <header>
@@ -209,7 +281,7 @@ function App() {
       </header>
       <main>
         <section className="hero">
-          <small>中国大陆　 /　 行政争议导航　 ·　 离线版</small>
+          <small>中国大陆　 /　 行政争议导航　 ·　 本地优先</small>
           <h1>需要先申请行政复议吗？</h1>
           <div>问津于法，循理而行。　Find your way through the law.</div>
           <svg aria-hidden="true" viewBox="0 0 380 165">
@@ -234,13 +306,54 @@ function App() {
             <circle cx="226" cy="42" r="19" fill="#e4bb7b" />
           </svg>
         </section>
-        {view === views[1] ? (
+        {view === views[2] ? (
+          <Workspace
+            items={items}
+            entries={entries}
+            change={(es) => {
+              setEntries(es)
+              setItems(
+                items.map((i) => ({
+                  ...i,
+                  clear:
+                    i.clear &&
+                    JSON.stringify(entries.filter((e) => e.links.includes(i.id))) ===
+                      JSON.stringify(es.filter((e) => e.links.includes(i.id))),
+                })),
+              )
+            }}
+            update={update}
+            edit={edit}
+          />
+        ) : view === views[3] ? (
+          <Files
+            data={{ note, items, entries }}
+            setNote={(s) => {
+              setNote(s)
+              setExample('')
+              setView('案件分析')
+            }}
+            replace={(d) => {
+              setItems(d.items)
+              setEntries(d.entries)
+              setNote(d.note)
+              setExample('')
+              select(0)
+              setFocus(0)
+              setView('案件分析')
+            }}
+          />
+        ) : view === views[4] ? (
+          <Assistant note={note} />
+        ) : view === views[5] ? (
+          <Learn />
+        ) : view === views[1] ? (
           <Library />
         ) : (
           <>
             <div className="notice">
               <b>期限提醒</b>
-              　请立即核对签收、知悉与申请日期。本页不计算截止日，操作不会提交申请或延长期限。
+              　请立即核对签收、知悉与申请日期。“路径与日期”仅估算部分普通处罚期限。本工具不会提交申请或延长期限。
             </div>
             <div className="grid">
               <div className="input">
@@ -266,7 +379,7 @@ function App() {
                     ))}
                   </div>
                   <p>
-                    描述仅用于关键词提示。请逐项添加行为并作答，同类可重复添加。改写描述后请复核已选答案。
+                    描述仅用于关键词提示。下列加号用于新增独立行为。同一行为的其他解释，请在“核实事实”中添加候选定性。
                   </p>
                   {note.trim() && (
                     <div className="cue">
@@ -288,20 +401,96 @@ function App() {
                     </button>
                   ))}
                 </article>
-                {current && (
+                {current && item && (
                   <article>
                     <small>02　核实事实</small>
                     <div className="tabs">
                       {acts.map((a, i) => (
-                        <button key={i} onClick={() => select(i)} aria-pressed={active === i}>
+                        <button key={i} onClick={() => edit(i)} aria-pressed={active === i}>
                           {i + 1} · {topics[a.topic]!.name}
                         </button>
                       ))}
                     </div>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={item.identified}
+                        onChange={(e) =>
+                          update(active, { identified: e.target.checked, clear: false })
+                        }
+                      />{' '}
+                      已确认独立行为
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={item.conflict}
+                        onChange={(e) =>
+                          update(active, { conflict: e.target.checked, clear: false })
+                        }
+                      />{' '}
+                      陈述或材料有冲突，暂停本项结论
+                    </label>
+                    <label>
+                      同一行为的其他解释
+                      <select
+                        value=""
+                        onChange={(e) => {
+                          const next = branch(item, e.target.value)
+                          update(active, next)
+                          setFocus(next.branches.length - 1)
+                        }}
+                      >
+                        <option value="" disabled>
+                          添加候选定性
+                        </option>
+                        {Object.entries(topics)
+                          .filter(([k]) => !item.branches.some((a) => a.topic === k))
+                          .map(([k, t]) => (
+                            <option key={k} value={k}>
+                              {t.name}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                    {item.branches.length > 1 && (
+                      <div className="cue">
+                        {item.branches.map((b, j) => (
+                          <button key={j} aria-pressed={focus === j} onClick={() => setFocus(j)}>
+                            {topics[b.topic]!.name}
+                          </button>
+                        ))}
+                        <label>
+                          核对后采用的定性
+                          <select
+                            value={item.chosen}
+                            onChange={(e) => {
+                              const chosen = Number(e.target.value)
+                              update(active, { chosen, clear: false, method: '' })
+                              if (chosen >= 0) setFocus(chosen)
+                            }}
+                          >
+                            <option value="-1">暂不确定</option>
+                            {item.branches.map((a, j) => (
+                              <option key={j} value={j}>
+                                {topics[a.topic]!.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <p>正在核对：{topics[current.topic]!.name}。切换问题不改变所采用的定性。</p>
+                      </div>
+                    )}
                     <Interview
                       act={current}
-                      update={(next) => setActs(acts.map((a, i) => (i === active ? next : a)))}
+                      update={(next) =>
+                        update(active, {
+                          branches: item.branches.map((b, j) => (j === focus ? next : b)),
+                          clear: false,
+                        })
+                      }
                     />
+                    <button onClick={() => setView('路径与日期')}>记录事件与日期</button>
                     <button onClick={remove}>移除此行为</button>
                   </article>
                 )}
@@ -315,7 +504,7 @@ function App() {
                   </button>
                 </div>
                 <div className="printOnly">
-                  问津 · Wayfinder　|　规则核校 {reviewed}　|　仅包含结构化选项
+                  问津 · Wayfinder　|　规则核校 {reviewed}　|　含结构化选项与参考日期，请妥善保管
                 </div>
                 {!acts.length && (
                   <>
@@ -329,12 +518,19 @@ function App() {
                 )}
                 {acts.length > 1 && (
                   <p className="cue">
-                    如对两个以上行政行为不服，应分别申请行政复议。请先排除同一行为被重复添加的情况。（《行政复议法》第22条）
+                    如确认对两个以上行政行为不服，应分别申请行政复议。请先排除同一行为被重复添加的情况。（《行政复议法》第22条）
                   </p>
                 )}
                 <div aria-live="polite">
                   {acts.map((a, i) => (
-                    <Result key={i + '-' + a.topic} index={i} act={a} detail={detail} />
+                    <Result
+                      key={items[i]!.id + a.topic}
+                      index={i}
+                      act={a}
+                      detail={detail}
+                      item={items[i]!}
+                      entries={entries}
+                    />
                   ))}
                 </div>
                 <h3>如何理解初筛结果？</h3>
@@ -347,12 +543,30 @@ function App() {
           </>
         )}
         <footer>
+          <details>
+            <summary>使用说明、个人信息与安全提示 · Privacy</summary>
+            <p>
+              请限用虚构教学案例。无需注册，不设遥测、云存储或自动外发。刷新会清除页面内案卷，浏览器、临时文件及下载记录可能留存。本地辅助程序仅在本机处理选定文档，退出时请关闭程序。配置信息、密码及密钥不写入案卷。
+            </p>
+            <p>
+              启用外部模型前，请自行核对提供方、处理地点、数据用途、保存与删除政策及费用。不得提交他人个人信息、敏感信息、保密材料或真实案卷。取消发送仍可使用核心功能。发送后本地清除无法撤回已提交内容。
+            </p>
+            <p>
+              本软件不提供代理、委托或律师服务。遇紧急情况请立即联系有权机关或律师。原始代码仅限非商业使用，原创教学材料按
+              CC BY-NC 4.0 授权，第三方权利保留。
+            </p>
+            <p>
+              Use fictional examples. No telemetry or automatic cloud processing. Only explicitly
+              approved excerpts go to a configured provider. Printed answers may still be sensitive.
+              Educational screening only. Verify deadlines independently.
+            </p>
+          </details>
           问津 · Wayfinder　v{config.version}　｜　教学原型，适用范围限中国大陆现行所列条文。按 2026
           年 7 月 1
           日起施行的实施条例设计，不处理旧案及过渡适用。工具不代表行政机关、法院或律师，不构成个案法律意见，不保证结果，不排除法定责任。
           <p>
             AI
-            辅助开发。运行时不调用模型，不主动保存或传送案情。描述修改不会变更已确认的选项，请逐项复核。打印件和浏览器记录由使用者管理。点击原文链接将访问外部网站。
+            辅助开发。核心问答在本地运行。仅在确认后向自选模型发送预览材料，模型可能出错。导入和下载请使用可信设备。描述修改不会变更已确认的选项，请逐项复核。打印件和浏览器记录由使用者管理。点击原文链接将访问外部网站。
           </p>
         </footer>
       </main>

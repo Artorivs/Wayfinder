@@ -1,9 +1,9 @@
 {
   "name": "wayfinder",
-  "version": "0.3.0",
+  "version": "0.8.0",
   "description": "Offline administrative reconsideration screening for mainland China",
   "scripts": {
-    "test": "node test.mjs",
+    "test": "node test.mjs && node verify.mjs",
     "build": "node build.mjs",
     "check": "tsc --noEmit"
   },
@@ -18,5 +18,9 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.1.2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "fast-check": "^5.0.1"
   }
 }

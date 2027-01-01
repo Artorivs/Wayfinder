@@ -1,45 +1,47 @@
-# 问津 · Wayfinder 0.3.0
+# 问津 · Wayfinder 0.8.0
 
-**问津于法，循理而行。** 仅供中国大陆行政争议教学与复议前置初筛。
+**问津于法，循理而行。** 面向中国大陆行政争议的教学工具。支持复议前置初筛、候选定性、关联证据、程序路径和部分普通处罚的复议申请期限估算。
 
-下载 [Wayfinder.html](Wayfinder.html) 后用浏览器打开。点击“现场执法”，分别添加行政强制和行政处罚。前者选“查封、扣押或冻结”，后者选“当场作出”，对照两项行为的前置判断。点击“显示推理”查阅法条，或展开“改变一个事实，比较结果”。请使用虚构材料。
+[离线程序](Wayfinder.html) · [图文说明 PDF](docs/Wayfinder-Guide.pdf) · [可编辑说明 Word](docs/Wayfinder-Guide.docx) · [课堂演示](docs/Demonstration.md)
 
-[使用说明与截图 · PDF](docs/Wayfinder-Guide.pdf) · [可编辑版 · Word](docs/Wayfinder-Guide.docx)
+下载或解压后，直接用浏览器打开 Wayfinder.html。选择“现场执法”试用。请仅用虚构材料。网页预览器可能禁止脚本，请下载文件后打开。核心问答无须安装依赖、注册或联网。外部原文链接和自选外部模型需要网络。
 
-## Run offline
+## Start with one case
 
-Download the raw HTML file and open it in a browser. It contains React, the decision graph and styles. Only optional statutory links need network access. There is no login, telemetry, saved case history, model call or deadline calculator. This prototype does not determine admissibility, jurisdiction, historical law or every special procedure.
+A vendor says officers took some goods. Add one candidate act, record two possible classifications and withhold the finding until the facts are resolved. If the vendor also received a separate fine, add a second act and evaluate it independently. Link shared records in 路径与日期. The interface distinguishes reported facts, alternative classifications, user answers and disputed evidence.
 
-## What changed
+The rule check covers selected aspects of seven topics. It cannot establish general admissibility, jurisdiction, historical law or all special procedures. It never submits an application. The reference date is limited to the ordinary first reconsideration application for supported penalties. Do not rely on it to defer action.
 
-This release combines the rule-engine and adaptive interview milestones. Seven entry points share 11 questions and 25 terminal findings. Users can assess several acts independently, even in the same category. A narrative only suggests topics. Selecting answers controls the assessment. Editing the narrative never silently replaces answers. Revisit each affected act after edits.
+## Local setup
 
-- [rules.ts](rules.ts) contains the prompts, typed citations, topic matchers and outcomes. [sources.json](sources.json) links to official texts and records effective dates. The baseline covers the selected rules as of 1 January 2027, with no historical version selection.
-- [engine.ts](engine.ts) follows question edges until a missing answer or finding. A change discards downstream answers in that act only. Hypotheticals run on a separate copy. An explicit unknown never becomes a negative finding.
-- [app.tsx](app.tsx) renders the interview, searchable source index, optional path trace and print report. Free text is omitted from reports. Structured answers can still be sensitive.
-- [Verification notes](docs/Verification.md) cover reproducibility, test scope and outstanding risks.
-
-## Development
-
-Use Node.js 24 and npm. Run from the repository root.
+The included HTML is ready to use. To rebuild from the repository root with Node 24, run the following commands.
 
 ```sh
 npm ci
 npm run check
 npm test
 npm run build
+sha256sum -c SHA256SUMS
 ```
 
-The build replaces Wayfinder.html. Optional browser checks need Python with Playwright and Chromium.
+On macOS, use `shasum -a 256 -c SHA256SUMS`. The checksum compares with this checkout. It is not a signed release. Regenerate it only after reviewing an intentional build change.
 
-```sh
-python -m pip install playwright
-python -m playwright install chromium
-python check.py
-```
+### Optional document tools
 
-Set CHROMIUM_PATH to select a Chromium executable. Set WF_OUTPUT to a directory outside this repository to retain screenshots and a sample printout.
+Basic UTF-8 text import works directly from the HTML. To extract PDFs and images locally, install Python 3, Poppler tools and Tesseract with Simplified Chinese language data. Confirm `pdftotext`, `pdftoppm`, and `tesseract --list-langs` work and the list includes `chi_sim`. Start `python3 helper.py` from this directory. Open [the local app](http://127.0.0.1:8765/) and use 案卷与文书. Stop the process with Ctrl+C. Keep these parsers updated and use only trusted samples. The helper binds to loopback and uses temporary files. No external extraction service is required.
 
-## Rights and scope
+### Optional AI
 
-[Non-commercial source licence](LICENSE.md) · [Runtime notices](THIRD-PARTY.txt). AI assisted development, source discovery, drafting and testing. This is a teaching prototype with no independent professional legal sign-off. Public deployment is outside this release.
+AI 追问 accepts a full OpenAI-compatible chat completions URL using HTTPS or HTTP loopback. Specify a regular model and optionally a second model for complex passages. No provider is required or pre-authorised. Browser cross-origin permissions may prevent direct calls. Do not disable browser security. Use only synthetic examples and disposable credentials. Verify the visible destination and preview before sending. A model response cannot set an answer, source or date.
+
+## Engineering and review
+
+- [Architecture, rule boundaries and data dictionary](docs/Architecture.md)
+- [Test results and limitations](docs/Verification.md)
+- [Privacy and release checks](SECURITY.md)
+- [Project context for other models](docs/Wayfinder-Handoff.md)
+- [Abstract Lean specification](verification/Screening.lean)
+
+For browser checks, install Python Playwright, install Chromium via `python -m playwright install chromium`, then run `python check.py` and `python integration.py`. To also run automated accessibility checks, set WF_AUDIT=1 for integration.py after npm ci. Set CHROMIUM_PATH if using a specific executable. For optional document tests, start the helper, set WF_OUTPUT to a temporary directory, run check.py and then integration.py with WF_HELPER=1 using the same output directory. Use synthetic data throughout.
+
+The project is private and source-available under a [non-commercial licence](LICENSE.md). Original documentation and examples use CC BY-NC 4.0. [Third-party notices](THIRD-PARTY.txt) apply to bundled runtime dependencies. No hosted deployment or regulatory clearance is implied.

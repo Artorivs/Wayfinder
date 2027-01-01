@@ -384,3 +384,142 @@ summary {
     margin: 0;
   }
 }
+header {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+label {
+  display: block;
+  color: var(--quiet);
+  font-size: 14px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  color: var(--ink);
+  font: inherit;
+  background: var(--paper);
+  padding: 10px 8px;
+  border: 1px solid #78928e;
+  border-radius: 8px;
+  margin-top: 5px;
+}
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  accent-color: var(--teal);
+}
+.event {
+  border-left: 3px solid var(--teal);
+  margin: 10px 0;
+  padding: 6px 14px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+.network,
+.path {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  list-style: none;
+  padding: 0;
+}
+.network > div,
+.path li {
+  position: relative;
+  padding: 12px;
+  background: var(--soft);
+  border: 1px solid var(--teal);
+  border-radius: 8px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  align-content: center;
+}
+.path.pending li {
+  border-style: dashed;
+}
+.network > div:not(:last-child):after,
+.path li:not(:last-child):after {
+  content: '→';
+  position: absolute;
+  right: -20px;
+  top: calc(50% - 13px);
+  color: var(--teal);
+}
+.report .path li {
+  font-size: 13px;
+  padding: 8px;
+}
+.report .path {
+  gap: 19px;
+}
+.switch {
+  margin: 12px 0;
+}
+button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+textarea::placeholder,
+input::placeholder {
+  color: var(--quiet);
+}
+@media (max-width: 940px) {
+  nav {
+    order: 3;
+    width: 100%;
+  }
+  .grid {
+    display: block;
+  }
+}
+@media (max-width: 560px) {
+  .network,
+  .path {
+    grid-template-columns: 1fr;
+  }
+  .network > div:not(:last-child):after,
+  .path li:not(:last-child):after {
+    content: '↓';
+    top: auto;
+    bottom: -22px;
+    left: 50%;
+  }
+  nav button {
+    min-height: 40px;
+  }
+  input {
+    min-width: 0;
+  }
+  .input {
+    min-width: 0;
+  }
+}
+@media print {
+  footer details,
+  .switch,
+  select {
+    display: none;
+  }
+  .path {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .path li {
+    border-color: #888 !important;
+  }
+  section.result {
+    break-inside: auto;
+  }
+  h3 {
+    break-after: avoid;
+  }
+}
