@@ -3,7 +3,7 @@
 ## 1.1.1 · 2027-01-02 · Formal wording
 
 - Questions, results, notices and documents now use formal written Chinese without addressing the reader directly. The English page was revised in the same way. Specialist terms remain behind 查看依据.
-- The cross-browser check waits for keyboard focus instead of reading it at once.
+- The cross-browser check waits until the window has focus before pressing a key. WebKit otherwise lost the key press at times.
 - Rules, results, archives and saved answers are unchanged.
 
 ## 1.1.0 · 2027-01-02 · Plain language
