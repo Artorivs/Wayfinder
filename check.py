@@ -53,8 +53,32 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     click('查看依据')
     assert '居民身份证法' in steps.inner_text()
     click('收起依据')
+    # The same account carries over to the page on time limits.
+    dates=lambda:click('期限与材料')
+    dates()
+    assert p.locator('.found, .picker').get_by_role('button',pressed=True).inner_text()=='警察查验、带离或拘留'
+    assert '48 小时' in p.locator('.report dl').first.inner_text()
+    assert '治安管理处罚法' not in p.locator('.report').inner_text()
+    screen('limits')
+    click('情况核对')
     click('选择其他情形')
     assert steps.count()==0
+    # Typing alone is enough, without pressing the button first.
+    story.fill('公司拖欠我三个月工资，一直说没有钱。')
+    dates()
+    assert '申请劳动仲裁' in p.locator('.report').inner_text()
+    click('选择其他情形')
+    assert p.locator('.picker button').count()==18
+    click(fine)
+    click('回答问题，核对处理途径')
+    results(unknown)
+    dates()
+    p.get_by_label('是否已申请复议或提起诉讼').wait_for()
+    click('重新开始')
+    story.fill('晚饭吃什么')
+    dates()
+    p.get_by_text('未能根据所填内容识别').wait_for()
+    click('情况核对')
     click('工资、辞退或工伤')
     assert steps.locator('details[open]').count()==0
     # Editing the text withdraws an analysis of the old wording.

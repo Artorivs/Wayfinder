@@ -8,6 +8,8 @@ export type Part = {
   title: string
   pattern?: RegExp
   steps: string[]
+  // What must be done or decided, and by when.
+  limits?: [string, string][]
   basis: Citation[]
   topic?: string
 }
@@ -17,10 +19,15 @@ export type Guide = {
   urgent?: RegExp
   first: string
   parts: Part[]
+  materials: string
   contact: string
 }
 const review: Citation = ['review', '第20条及第23条第1款']
 const suit: Citation = ['suit', '第44、46条']
+const dispute: [string, string][] = [
+  ['申请行政复议', '一般自知道该决定之日起 60 日内'],
+  ['提起行政诉讼', '一般自知道该决定之日起 6 个月内。应先申请复议的除外'],
+]
 const challenge =
   '不服的，一般自知道该决定之日起 60 日内申请行政复议，或在 6 个月内提起诉讼。部分决定应先申请复议，可通过下方问题核对。'
 
@@ -52,10 +59,12 @@ export const guides: Record<string, Guide> = {
           '不以身体对抗。阻碍民警依法执行职务的，可能受到处罚。',
           '记录时间、地点、民警姓名或警号，并尽快将去向告知家属。',
         ],
-        basis: [
-          ['order', '第61、96条'],
-          ['police', '第9条'],
+        limits: [
+          ['传唤后的询问', '一般不超过 8 小时，特定情况不超过 12 或 24 小时'],
+          ['继续盘问', '一般不超过 24 小时，特殊情况不超过 48 小时'],
+          ...dispute,
         ],
+        basis: [review, suit, ['order', '第61、96、97、121条'], ['police', '第9条']],
       },
       {
         title: '已在公安机关接受询问',
@@ -66,6 +75,10 @@ export const guides: Record<string, Guide> = {
           '可以要求公安机关通知家属，说明原因和所在地点。',
           '签名前逐页核对笔录。有遗漏或差错的，可以要求补充或更正。',
           '涉嫌犯罪的，自第一次讯问或被采取强制措施时起，有权委托律师。',
+        ],
+        limits: [
+          ['传唤后的询问', '一般不超过 8 小时，特定情况不超过 12 或 24 小时'],
+          ['继续盘问', '一般不超过 24 小时，特殊情况不超过 48 小时'],
         ],
         basis: [
           ['order', '第97、98条'],
@@ -82,7 +95,8 @@ export const guides: Record<string, Guide> = {
           '检查女性身体，应当由女性工作人员或医师进行。',
           '核对检查笔录和物品清单后再签名。物品被扣押的，应当索取清单。',
         ],
-        basis: [['order', '第103、104条']],
+        limits: [...dispute],
+        basis: [['order', '第121条'], review, suit, ['order', '第103、104条']],
         topic: 'force',
       },
       {
@@ -94,6 +108,7 @@ export const guides: Record<string, Guide> = {
           '行政拘留期间遇有参加升学考试、子女出生或近亲属病危、死亡等情形的，可以申请暂缓执行，并提供担保人或保证金。',
           '刑事拘留：请尽快委托律师。经济困难的，可以申请法律援助。',
         ],
+        limits: [...dispute],
         basis: [['order', '第121、126条'], review, suit, ['criminal', '第43条']],
         topic: 'penalty',
       },
@@ -105,6 +120,7 @@ export const guides: Record<string, Guide> = {
           '传唤后，公安机关应当及时通知家属。刑事拘留的，一般应在 24 小时内通知家属，法律另有规定的除外。',
           '收到拘留通知书的，请核对办案单位和羁押场所，并尽快委托律师。',
         ],
+        limits: [['刑事拘留后通知家属', '一般为 24 小时内，法律另有规定的除外']],
         basis: [
           ['order', '第97条'],
           ['criminal', '第43、127条'],
@@ -117,6 +133,10 @@ export const guides: Record<string, Guide> = {
           '保留报案回执、报警时间和相关证据。',
           '属于刑事案件的，可以要求出具不予立案通知书。不服的，收到后 7 日内向原公安机关申请复议。对复议结果仍不服的，7 日内向上一级公安机关申请复核。',
           '属于治安案件或请求保护而未予处理的，可以核对是否构成逾期未办理。',
+        ],
+        limits: [
+          ['对不予立案申请复议', '收到不予立案通知书后 7 日内'],
+          ['对复议结果申请复核', '收到复议决定书后 7 日内'],
         ],
         basis: [
           ['criminal', '第179条'],
@@ -132,9 +152,11 @@ export const guides: Record<string, Guide> = {
           '可以向公安机关、人民检察院或监察机关检举、控告，也可以拨打 12389 举报。',
           '对罚款、拘留、扣押等决定不服的，应另行申请复议或提起诉讼。投诉不延长上述期限。',
         ],
-        basis: [['order', '第121、133条']],
+        limits: [...dispute],
+        basis: [review, suit, ['order', '第121、133条']],
       },
     ],
+    materials: '所收到的文书、民警姓名或警号、时间和地点记录、现场录像、就医记录',
     contact: '报警 110　公安民警违法违纪举报 12389　法律咨询 12348',
   },
   penalty: {
@@ -148,10 +170,12 @@ export const guides: Record<string, Guide> = {
           challenge,
           '申请复议或提起诉讼期间，处罚一般不停止执行。逾期不缴纳罚款的，可能每日加处 3%。',
         ],
+        limits: [...dispute],
         basis: [['penalty', '第72、73条'], review, suit],
         topic: 'penalty',
       },
     ],
+    materials: topics.penalty!.materials,
     contact: '政务服务 12345　法律咨询 12348',
   },
   force: {
@@ -168,6 +192,7 @@ export const guides: Record<string, Guide> = {
           '由法院冻结或查封的，不适用以上步骤，请选择“法院诉讼、上诉或执行”。',
           challenge,
         ],
+        limits: [['扣押或查封的期间', '一般不超过 30 日，经批准可以再延长 30 日'], ...dispute],
         basis: [['force', '第18、24、25、26条'], review, suit],
         topic: 'force',
       },
@@ -180,10 +205,12 @@ export const guides: Record<string, Guide> = {
           '已收到决定的，应尽早申请复议或提起诉讼，并可同时申请停止执行。',
           '已被拆除的，列明损失物品和金额，可以一并请求赔偿。',
         ],
+        limits: [...dispute],
         basis: [['force', '第44条'], review, suit],
         topic: 'force',
       },
     ],
+    materials: topics.force!.materials,
     contact: '政务服务 12345　法律咨询 12348',
   },
   permit: {
@@ -197,10 +224,12 @@ export const guides: Record<string, Guide> = {
           '行政许可一般自受理之日起 20 个工作日内作出决定，经批准可以延长。',
           challenge,
         ],
+        limits: [['机关作出决定', '一般自受理之日起 20 个工作日内'], ...dispute],
         basis: [['permit', '第32、38、42条'], review, suit],
         topic: 'permit',
       },
     ],
+    materials: topics.permit!.materials,
     contact: '政务服务 12345　法律咨询 12348',
   },
   duty: {
@@ -214,10 +243,12 @@ export const guides: Record<string, Guide> = {
           '没有规定办理期限的，一般为机关收到申请之日起 60 日。',
           '逾期仍未办理的，应先申请行政复议。明确拒绝的，可以申请复议或提起诉讼。',
         ],
+        limits: [['机关办理', '没有规定期限的，一般为收到申请之日起 60 日'], ...dispute],
         basis: [['reg', '第24、30条'], review, suit],
         topic: 'duty',
       },
     ],
+    materials: topics.duty!.materials,
     contact: '政务服务 12345　法律咨询 12348',
   },
   info: {
@@ -231,13 +262,15 @@ export const guides: Record<string, Guide> = {
           '答复不予公开或仅部分公开的，查看所引用的条款和理由。',
           '不予公开或逾期未答复的，一般应先申请行政复议。答复信息不存在的，处理方式不同。',
         ],
-        basis: [
-          ['open', '第33条'],
-          ['reg', '第30、31条'],
+        limits: [
+          ['机关答复', '一般自收到申请之日起 20 个工作日内，经批准可以再延长 20 个工作日'],
+          ...dispute,
         ],
+        basis: [review, suit, ['open', '第33条'], ['reg', '第30、31条']],
         topic: 'info',
       },
     ],
+    materials: topics.info!.materials,
     contact: '政务服务 12345　法律咨询 12348',
   },
   taking: {
@@ -252,10 +285,12 @@ export const guides: Record<string, Guide> = {
           '征收决定、补偿决定与补偿协议的处理途径不同，可通过下方问题核对。',
           challenge,
         ],
+        limits: [...dispute],
         basis: [['review', '第11条第5、13项及第20条'], suit],
         topic: 'taking',
       },
     ],
+    materials: topics.taking!.materials,
     contact: '政务服务 12345　法律咨询 12348',
   },
   resource: {
@@ -269,10 +304,12 @@ export const guides: Record<string, Guide> = {
           '该决定影响已依法取得的权利的，应先申请行政复议，一般自知道之日起 60 日内提出。',
           '政府尚未作出决定的，可以先协商，或申请有关人民政府处理。',
         ],
+        limits: [dispute[0]!],
         basis: [['review', '第20条及第23条第1款第2项']],
         topic: 'resource',
       },
     ],
+    materials: topics.resource!.materials,
     contact: '政务服务 12345　法律咨询 12348',
   },
   labour: {
@@ -287,6 +324,7 @@ export const guides: Record<string, Guide> = {
           '可以向劳动保障监察机构投诉，或拨打 12333。',
           '也可以向劳动争议仲裁委员会申请仲裁，仲裁不收费。时效一般为一年。在职期间被拖欠工资的，不受此限，离职后应在一年内提出。',
         ],
+        limits: [['申请劳动仲裁', '一般为一年。在职期间被拖欠工资的，离职后一年内提出']],
         basis: [['arbitration', '第9、27、53条']],
       },
       {
@@ -297,6 +335,7 @@ export const guides: Record<string, Guide> = {
           '协商不成的，可以申请调解或劳动仲裁。多数劳动争议应先仲裁，对裁决不服的，再向法院起诉。',
           '仲裁时效一般为一年，自知道或应当知道权利受侵害之日起计算。',
         ],
+        limits: [['申请劳动仲裁', '自知道或应当知道权利受侵害之日起一年内']],
         basis: [['arbitration', '第5、27条']],
       },
       {
@@ -307,9 +346,15 @@ export const guides: Record<string, Guide> = {
           '单位应在 30 日内申请工伤认定。单位未申请的，本人或近亲属可以在一年内自行申请。',
           '对工伤认定结论不服的，可以申请行政复议或提起诉讼。',
         ],
-        basis: [['injury', '第17、55条']],
+        limits: [
+          ['单位申请工伤认定', '事故发生或确诊职业病之日起 30 日内'],
+          ['本人或近亲属申请工伤认定', '单位未申请的，上述日期起一年内'],
+          ...dispute,
+        ],
+        basis: [review, suit, ['injury', '第17、55条']],
       },
     ],
+    materials: '劳动合同、工资流水、考勤记录、工作群记录、解除通知、病历',
     contact: '人力资源社会保障 12333　法律咨询 12348',
   },
   consumer: {
@@ -324,9 +369,17 @@ export const guides: Record<string, Guide> = {
           '商家存在欺诈的，可以要求按价款的三倍增加赔偿，不足 500 元的按 500 元计算。',
           '协商不成的，可以拨打 12315 投诉，请求消费者协会调解，或向法院起诉。',
         ],
-        basis: [['consumer', '第24、25、39、55条']],
+        limits: [
+          ['网购无理由退货', '收到商品之日起 7 日内，部分商品除外'],
+          ['向法院起诉', '诉讼时效一般为三年，自知道或应当知道权利受侵害之日起计算'],
+        ],
+        basis: [
+          ['civil', '第188条'],
+          ['consumer', '第24、25、39、55条'],
+        ],
       },
     ],
+    materials: '订单、付款记录、宣传页面、聊天记录、商品照片',
     contact: '消费投诉 12315　法律咨询 12348',
   },
   traffic: {
@@ -340,6 +393,7 @@ export const guides: Record<string, Guide> = {
           '没有人员伤亡且对事实无争议的，可以撤离现场，自行协商赔偿。',
           '及时通知保险公司。对方逃逸的，记录车牌号码和逃离方向，并立即报警。',
         ],
+        limits: [['停车、报警和救助伤者', '立即']],
         basis: [['road', '第70条']],
       },
       {
@@ -350,6 +404,7 @@ export const guides: Record<string, Guide> = {
           '复核申请应写明请求、理由和主要证据。',
           '逾期或复核后仍有异议的，可以在赔偿诉讼中提出相反证据。',
         ],
+        limits: [['申请复核', '认定书送达之日起 3 日内']],
         basis: [['crash', '第71条']],
       },
       {
@@ -360,12 +415,14 @@ export const guides: Record<string, Guide> = {
           '可以请求交警部门调解，也可以直接向法院起诉。起诉时，一般将对方和保险公司一并列明。',
           '诉讼时效一般为三年。',
         ],
+        limits: [['向法院起诉', '诉讼时效一般为三年，自知道或应当知道权利受侵害之日起计算']],
         basis: [
           ['road', '第74条'],
           ['civil', '第188、1179条'],
         ],
       },
     ],
+    materials: '事故认定书、现场照片、病历、费用票据、维修清单、保险单',
     contact: '交通事故报警 122　急救 120　法律咨询 12348',
   },
   violence: {
@@ -381,9 +438,14 @@ export const guides: Record<string, Guide> = {
           '可以向法院申请人身安全保护令。法院应在 72 小时内作出决定，情况紧急的，应在 24 小时内作出。申请不以离婚为前提。',
           '需要临时住处或陪同的，可以联系妇联、居委会、村委会或救助机构。',
         ],
+        limits: [
+          ['报警', '立即'],
+          ['法院对人身安全保护令作出决定', '受理后 72 小时内，情况紧急的为 24 小时内'],
+        ],
         basis: [['violence', '第13、15、16、23、28条']],
       },
     ],
+    materials: '报警回执、病历、伤情照片、聊天记录、证人信息',
     contact: '报警 110　妇女维权 12338　法律咨询 12348',
   },
   fraud: {
@@ -400,9 +462,11 @@ export const guides: Record<string, Guide> = {
           '声称付费即可追回损失的，很可能是再次诈骗，请勿付款。',
           '公安机关不会要求将资金转入所谓“安全账户”。',
         ],
+        limits: [['报警并联系银行止付', '立即']],
         basis: [['fraud', '第20条']],
       },
     ],
+    materials: '转账记录、对方账号、聊天记录、网址、通话记录',
     contact: '报警 110　反诈咨询 96110　法律咨询 12348',
   },
   contract: {
@@ -416,6 +480,7 @@ export const guides: Record<string, Guide> = {
           '诉讼时效一般为三年。向对方提出履行请求的，时效重新计算，应保留证据。',
           '协商不成的，可以申请人民调解，或向法院起诉。事实清楚的欠款，也可以申请支付令。',
         ],
+        limits: [['向法院起诉', '诉讼时效一般为三年，自知道或应当知道权利受侵害之日起计算']],
         basis: [
           ['civil', '第188、195、577、675条'],
           ['procedure', '第225条'],
@@ -433,6 +498,7 @@ export const guides: Record<string, Guide> = {
         basis: [['civil', '第577、675、680条']],
       },
     ],
+    materials: '合同、借条、转账记录、聊天记录、催要记录',
     contact: '法律咨询与人民调解 12348　法院诉讼服务 12368',
   },
   housing: {
@@ -447,6 +513,7 @@ export const guides: Record<string, Guide> = {
           '交接时拍摄房屋现状，并与对方书面确认。正常使用造成的损耗，承租人不承担赔偿责任。',
           '以书面方式提出要求和期限。协商不成的，可以申请调解，或向法院起诉。',
         ],
+        limits: [['向法院起诉', '诉讼时效一般为三年，自知道或应当知道权利受侵害之日起计算']],
         basis: [['civil', '第188、577、710条']],
       },
       {
@@ -457,9 +524,14 @@ export const guides: Record<string, Guide> = {
           '可以请物业、居委会、村委会或人民调解组织协调。持续噪音或发生冲突的，可以报警。',
           '协商不成的，可以向法院起诉，要求停止影响、修复或赔偿。',
         ],
-        basis: [['civil', '第288、1179条']],
+        limits: [['请求赔偿', '诉讼时效一般为三年，自知道或应当知道权利受侵害之日起计算']],
+        basis: [
+          ['civil', '第188条'],
+          ['civil', '第288、1179条'],
+        ],
       },
     ],
+    materials: '合同、付款记录、现场照片、沟通记录、维修费用票据',
     contact: '政务服务 12345　法律咨询与人民调解 12348',
   },
   family: {
@@ -474,6 +546,10 @@ export const guides: Record<string, Guide> = {
           '一方不同意的，可以向法院起诉离婚。法院应当先行调解。',
           '不直接抚养子女的一方应负担抚养费，并享有探望子女的权利。拒不支付的，可以起诉或申请执行。',
         ],
+        limits: [
+          ['撤回离婚登记申请', '婚姻登记机关收到申请之日起 30 日内'],
+          ['领取离婚证', '上述期限届满后 30 日内，双方亲自办理'],
+        ],
         basis: [['civil', '第1076、1077、1079、1085、1086条']],
       },
       {
@@ -487,6 +563,7 @@ export const guides: Record<string, Guide> = {
         basis: [['civil', '第1067、1123、1127、1153条']],
       },
     ],
+    materials: '身份证件、结婚证、子女出生证明、财产凭证、遗嘱、沟通记录',
     contact: '妇女维权 12338　法律咨询与人民调解 12348',
   },
   injury: {
@@ -502,6 +579,7 @@ export const guides: Record<string, Guide> = {
           '可以要求赔偿医疗费、护理费、交通费、误工损失等合理费用。',
           '医疗纠纷，可以要求封存和复制病历，并申请医疗纠纷调解。',
         ],
+        limits: [['向法院起诉', '诉讼时效一般为三年，自知道或应当知道权利受侵害之日起计算']],
         basis: [['civil', '第188、1179、1218、1245条']],
       },
       {
@@ -512,9 +590,14 @@ export const guides: Record<string, Guide> = {
           '通知平台删除或屏蔽有关内容。',
           '可以要求对方停止侵害、赔礼道歉和赔偿损失。情节严重的，可以报警。',
         ],
-        basis: [['civil', '第995、1024、1032、1195条']],
+        limits: [['请求赔偿损失', '诉讼时效一般为三年，自知道或应当知道权利受侵害之日起计算']],
+        basis: [
+          ['civil', '第188条'],
+          ['civil', '第995、1024、1032、1195条'],
+        ],
       },
     ],
+    materials: '病历、费用票据、现场照片、监控录像、网页截图、证人信息',
     contact: '报警 110　急救 120　法律咨询与人民调解 12348',
   },
   court: {
@@ -529,6 +612,7 @@ export const guides: Record<string, Guide> = {
           '一般应在收到起诉状副本之日起 15 日内提交答辩状，并按举证期限提交证据。',
           '按时出庭。确有正当理由不能到庭的，应提前书面申请延期。',
         ],
+        limits: [['提交答辩状', '收到起诉状副本之日起 15 日内']],
         basis: [['procedure', '第128、149条']],
       },
       {
@@ -538,6 +622,11 @@ export const guides: Record<string, Guide> = {
           '民事判决的上诉期为送达之日起 15 日，裁定为 10 日。',
           '上诉状通过原审法院提交。',
           '判决已经生效的，可以在法定条件下申请再审，一般应在生效后 6 个月内提出。',
+        ],
+        limits: [
+          ['对民事判决上诉', '送达之日起 15 日内'],
+          ['对民事裁定上诉', '送达之日起 10 日内'],
+          ['申请再审', '一般为判决、裁定生效后 6 个月内'],
         ],
         basis: [['procedure', '第171、173、216条']],
       },
@@ -550,12 +639,17 @@ export const guides: Record<string, Guide> = {
           '账户被法院冻结的，向冻结法院核实案号和金额。认为执行行为违法的，可以提出书面异议。',
           '被执行的财产不属于被执行人的，财产所有人可以提出书面异议。',
         ],
+        limits: [['申请强制执行', '履行期限届满之日起二年内']],
         basis: [['procedure', '第236、238、250条']],
       },
     ],
+    materials: '判决书或裁定书、送达凭证、传票、起诉状副本、对方财产线索',
     contact: '法院诉讼服务 12368　法律咨询 12348',
   },
 }
+// Parts that match the description. A guide with one part always fits.
+export const fitting = (id: string, note: string) =>
+  guides[id]!.parts.map((p, _, all) => all.length === 1 || !!p.pattern?.test(note))
 const rank = load(model)
 export type Reading = { found: string[]; clear: boolean }
 // Likely matters, most likely first. clear means the first is well ahead of the rest.

@@ -1,5 +1,12 @@
 # Release history
 
+## 1.2.1 · 2027-01-02 · Time limits for every matter
+
+- 期限与材料 now uses what was typed under 情况核对. It lists the usual time limits and papers to prepare for the recognised matter. Before, it asked for a matter to be chosen unless an administrative question had been started.
+- Text typed without pressing 分析 is analysed when the page is opened. If nothing is recognised, all 18 matters are offered.
+- The comparison page explains why a plan cannot be saved yet. Fixed a typing error there.
+- Rules, recognition, saved answers and the archive format are unchanged.
+
 ## 1.2.0 · 2027-01-02 · Free-text analysis
 
 - The first screen asks what happened. 分析 recognises the matter, using a small classifier trained for this project and bundled with the page. No account, key or setup is needed and nothing is uploaded.

@@ -95,8 +95,8 @@
     "simulation/direct": "80b711d278addc99507f0f8c2767ccec636218d929c7c6339b78bbffc13d18db",
     "manual-review/model.ts": "fbcefee9eb6c0e0b5a3ad50a6eb9108d23961e27b462affab6cccfbb23e5f977",
     "manual-review/simulation.ts": "5566fa4f8862fb8b3dc059a357c2188fda5a33139534647d7e0604633ad66bcc",
-    "manual-review/workspace.tsx": "e45ae2bfd288e59f8c8750bb9521a4c6cc7f3ab3863cfbee5ffd0cee2ff0ad12",
-    "manual-review/lab.tsx": "a63dae883497eb8623d420369cbef2a588d188ba982b42b1a264a1f0e322a505",
-    "manual-review/guides.ts": "0e73a24ec8cfdac849ff8a04147e193b3ddde12d4433ebf5bb4d722f86025046"
+    "manual-review/workspace.tsx": "8f2fb02f178c271029b0ac1e3b76cdca2d71a44ea56dee0bf4361c984d94bfbe",
+    "manual-review/lab.tsx": "bb1bff0cc42f10e05af1534de944d72824245bbb486f1e2c715552877b86413e",
+    "manual-review/guides.ts": "a53b3f0a402421966e3caf206fa1f76e2a0f94db65a655911086a203e9eafe8a"
   }
 }

@@ -1,6 +1,8 @@
-# Verification record · 1.2.0
+# Verification record · 1.2.1
 
-Version 1.2.0 adds free-text analysis and general guides. The screening rules are unchanged, and every path reaches the same finding as in 1.1.1.
+Version 1.2.1 shows time limits and papers for all 18 matters. The limits restate those already given in the guides, with Article 121 of the Public Security Administration Penalties Law read for challenges to restrictive measures. Browser tests cover analysed text, text typed without pressing 分析, unrecognised text and the step into the detailed questions.
+
+Version 1.2.0 added free-text analysis and general guides. The screening rules were unchanged, and every path reached the same finding as in 1.1.1.
 
 ## Review for 1.2.0
 

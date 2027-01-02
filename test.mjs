@@ -99,7 +99,10 @@ for (const f of Object.values(findings)) assert.ok(!jargon.test(f.reason), f.rea
   for (const id of Object.keys(topics)) assert.equal(guides[id].name, topics[id].name)
   for (const [id, g] of Object.entries(guides)) {
     assert.ok(g.parts.length && /\d{3}/.test(g.contact), id)
+    assert.ok(g.materials && g.parts.some((p) => p.limits?.length), id)
     for (const p of g.parts) {
+      for (const [what, when] of p.limits ?? [])
+        assert.ok(what && when && !jargon.test(what + when))
       assert.ok(p.steps.length)
       references(p.basis)
       if (p.topic) assert.ok(topics[p.topic])

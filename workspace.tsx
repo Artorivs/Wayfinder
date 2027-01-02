@@ -243,12 +243,6 @@ export function Workspace({
     set(blank())
   }
   const sorted = [...entries].sort((a, b) => (a.date || '~').localeCompare(b.date || '~'))
-  if (!items.length)
-    return (
-      <article>
-        <p>请先在“情况核对”中选择一种情形。</p>
-      </article>
-    )
   return (
     <>
       <div className="switch">

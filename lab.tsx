@@ -102,7 +102,10 @@ export function Lab({
       </div>
       <article>
         <h2>方案对照 · {cases.length} / 3</h2>
-        <p>请先保存当前方案，返回修修改回答后再次保存，即可并列比较。</p>
+        <p>请先保存当前方案，返回修改回答后再次保存，即可并列比较。</p>
+        {!add && (
+          <p>目前没有可保存的方案。请先在“情况核对”中选择罚款、扣押等行政争议并回答问题。</p>
+        )}
         <button disabled={!add || cases.length >= 3} onClick={add}>
           保存当前方案
         </button>

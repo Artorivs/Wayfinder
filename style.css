@@ -596,3 +596,24 @@ article > details:first-child > summary {
   color: var(--ink);
   font-size: 15px;
 }
+dl {
+  margin: 8px 0;
+}
+dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 11em) minmax(0, 1fr);
+  gap: 2px 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+dt {
+  font-weight: 650;
+}
+dd {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  dl > div {
+    grid-template-columns: 1fr;
+  }
+}

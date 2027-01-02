@@ -9,7 +9,7 @@ import { createRoot } from 'react-dom/client'
 import { questions, topics, sources, reviewed, common } from './rules.ts'
 import type { Citation } from './rules.ts'
 import { choices, choose, evaluate, examples, unsure } from './engine.ts'
-import { analyse, guides } from './guides.ts'
+import { analyse, fitting, guides } from './guides.ts'
 import type { Reading } from './guides.ts'
 import type { Act } from './engine.ts'
 import { version } from './package.json'
@@ -218,6 +218,64 @@ function Pick({
     </button>
   ))
 }
+// Time limits and papers for a matter that has no detailed questions yet.
+function Limits({
+  id,
+  note,
+  detail,
+  toggle,
+  start,
+}: {
+  id: string
+  note: string
+  detail: boolean
+  toggle: () => void
+  start: (topic: string) => void
+}) {
+  const g = guides[id]!
+  const fits = fitting(id, note)
+  const timed = g.parts.map((p, i) => ({ ...p, fit: fits[i] })).filter((p) => p.limits)
+  const shown = timed.filter((p) => p.fit)
+  const rest = timed.filter((p) => !p.fit)
+  const list = (parts: typeof timed) =>
+    parts.map((p) => (
+      <div key={p.title}>
+        {g.parts.length > 1 && <h3>{p.title}</h3>}
+        <dl>
+          {p.limits!.map(([what, when]) => (
+            <div key={what}>
+              <dt>{what}</dt>
+              <dd>{when}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className={detail ? '' : 'printOnly'}>
+          <Sources refs={p.basis} />
+        </div>
+        {p.topic && <button onClick={() => start(p.topic!)}>回答问题，核对处理途径</button>}
+      </div>
+    ))
+  return (
+    <article className="report">
+      <div className="heading">
+        <h2>{g.name}</h2>
+        <button aria-pressed={detail} onClick={toggle}>
+          {detail ? '收起依据' : '查看依据'}
+        </button>
+      </div>
+      {list(shown.length ? shown : rest)}
+      {shown.length > 0 && rest.length > 0 && (
+        <details>
+          <summary>其他情况的期限</summary>
+          {list(rest)}
+        </details>
+      )}
+      <h3>建议准备的材料</h3>
+      <p>{g.materials}。</p>
+      <p>以上为一般期限。文书载明期限的，请先按文书核对，并尽早办理。</p>
+    </article>
+  )
+}
 // Practical steps for one kind of matter. Parts that fit the description start open.
 function Steps({
   id,
@@ -233,7 +291,7 @@ function Steps({
   start: (topic: string) => void
 }) {
   const g = guides[id]!
-  const fits = g.parts.map((p) => g.parts.length === 1 || !!p.pattern?.test(note))
+  const fits = fitting(id, note)
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     title.current?.focus({ preventScroll: true })
@@ -322,6 +380,11 @@ function App() {
     save([])
     load({ note: '', items: [], entries: [] })
   }
+  // Text typed but not yet analysed should still lead somewhere on the next page.
+  function visit(v: string) {
+    if (v === dates && !items.length && note.trim() && !reading && !guide) read(note)
+    setView(v)
+  }
   function read(text: string) {
     const next = analyse(text)
     setReading(next)
@@ -384,7 +447,7 @@ function App() {
     />
   )
   const tab = (v: string) => (
-    <button key={v} aria-pressed={v === view} onClick={() => setView(v)}>
+    <button key={v} aria-pressed={v === view} onClick={() => visit(v)}>
       {v}
     </button>
   )
@@ -423,6 +486,45 @@ function App() {
           />
         ) : view === 'English' ? (
           <English />
+        ) : view === dates && !items.length ? (
+          <>
+            <article className="input">
+              <h2>{reading?.found.length ? '可能涉及以下情形' : '请选择一种情形'}</h2>
+              {reading && !reading.found.length && <p>未能根据所填内容识别，请直接选择。</p>}
+              <div className="picker">
+                <Pick
+                  ids={
+                    reading?.found.length ? reading.found : guide ? [guide] : Object.keys(guides)
+                  }
+                  open={open}
+                  current={guide}
+                />
+              </div>
+              {(guide || !!reading?.found.length) && (
+                <button
+                  onClick={() => {
+                    open('')
+                    setReading(null)
+                  }}
+                >
+                  选择其他情形
+                </button>
+              )}
+            </article>
+            {guide && (
+              <Limits
+                key={guide}
+                id={guide}
+                note={note}
+                detail={detail}
+                toggle={() => toggle(!detail)}
+                start={(t) => {
+                  add(t)
+                  setView(home)
+                }}
+              />
+            )}
+          </>
         ) : view === dates ? (
           <Workspace
             note={note}
