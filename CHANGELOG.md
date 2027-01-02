@@ -1,5 +1,14 @@
 # Release history
 
+## 1.2.0 · 2027-01-02 · Free-text analysis
+
+- The first screen asks what happened. 分析 recognises the matter, using a small classifier trained for this project and bundled with the page. No account, key or setup is needed and nothing is uploaded.
+- Scope widened from seven administrative topics to 18 matters. New guides cover police checks and detention, work, consumer purchases, traffic accidents, domestic violence, fraud, debts and contracts, housing and neighbours, family and inheritance, personal injury and reputation, and court proceedings. Each gives general steps, contacts and sources.
+- Parts of a guide that match the description open first. Personal safety, police and fraud are offered whenever their usual words appear.
+- The app no longer opens by asking whether reconsideration must come first. The seven administrative topics keep their questions and results.
+- Added 13 official sources. The pages for the Litigation, Penalty and Compulsory Enforcement Laws were read again for the provisions cited in the guides.
+- Rules, saved answers and the archive format are unchanged.
+
 ## 1.1.1 · 2027-01-02 · Formal wording
 
 - Questions, results, notices and documents now use formal written Chinese without addressing the reader directly. The English page was revised in the same way. Specialist terms remain behind 查看依据.

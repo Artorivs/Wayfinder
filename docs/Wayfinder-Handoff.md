@@ -4,7 +4,9 @@
 
 **Original design interview** — The owner accepted the domain model in Q51. The proposed visualisation in Q52 is still open. The owner requested a portable record for other models. Use this as background for the owner’s next request. There is no automatic instruction to restart an interview, change files or publish anything.
 
-## Current engineering snapshot · v1.1.1
+## Current engineering snapshot · v1.2.0
+
+The owner asked for free-text analysis, a default model without setup, a wider scope, and removal of the question whether reconsideration is needed first. The home screen now takes an account in ordinary words. recognise.ts ranks matters with a model trained by train.mjs on training/phrases.txt, and guides.ts holds the general steps. Do not present these steps as conclusions. Keep training/check.txt out of training. A hosted language model was discussed but not built, because a key in a public page can be taken and accounts would leave the device.
 
 Read CHANGELOG.md, README.md, GLOSSARY.md and docs/Verification.md first. The owner asked for fewer words, fewer terminology judgements for laypeople and a more direct website. Ask only what a person can see or remember, and keep legal terms behind 查看依据. Question ids, option order and stored Chinese enum values are fixed because archives depend on them. Display names may change. The owner then asked for formal wording without 你 or 您. Omit the subject, or use 使用者 or 本人 where one is needed. GitHub Pages serves the main branch at https://artorivs.github.io/Wayfinder/ and index.html opens the app. Full localisation, live model validation, independent legal and security review, real-device accessibility and broader procedural coverage remain open. The source and current tests take precedence over earlier design notes.
 

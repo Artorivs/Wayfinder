@@ -6,7 +6,7 @@ A browser renders an interview and a linked set of case records in memory. The s
 
 ## How information flows
 
-1. The user picks one of seven plain topics. An optional narrative suggests topics using patterns. Optional document extraction returns text for review. Optional AI suggests categories and questions from a separately confirmed excerpt.
+1. The user describes the event. A bundled classifier (recognise.ts, trained by train.mjs) ranks 18 matters and guides.ts supplies general steps. Urgent words always add the police, violence and fraud guides. Seven of the matters are administrative topics that lead to the interview, and a topic can also be picked directly. Optional document extraction returns text for review. Optional AI suggests categories and questions from a separately confirmed excerpt.
 2. The user creates an item for a possible act. Each later addition asks whether it is another act, another interpretation of the current one, or not yet known. Interpretations share an item and can be withdrawn. An unconfirmed item is kept with its finding withheld. Independent acts can have the same topic.
 3. Each answer advances the question graph. A revised answer removes later answers on that branch. A hypothetical uses a copy.
 4. The gate checks act identity, classification and linked conflicts. Procedural status affects the next steps independently of the underlying screening.

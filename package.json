@@ -1,7 +1,7 @@
 {
   "name": "wayfinder",
-  "version": "1.1.1",
-  "description": "Offline administrative reconsideration screening for mainland China",
+  "version": "1.2.0",
+  "description": "Offline legal guidance for teaching, with administrative reconsideration screening, for mainland China",
   "scripts": {
     "test": "node test.mjs && node verify.mjs && node impact.mjs",
     "build": "node build.mjs",

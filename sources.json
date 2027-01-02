@@ -38,5 +38,70 @@
     "title": "政府信息公开条例",
     "since": "2019-05-15",
     "url": "https://www.gov.cn/zhengce/content/2019-04/15/content_5382991.htm"
+  },
+  "order": {
+    "title": "治安管理处罚法",
+    "since": "2026-01-01",
+    "url": "https://www.szns.gov.cn/xxgk/bmxxgk/nsgafj/xxgk_99908/zcfg_99917/zcfgjgfxwj_99918/content/post_12854925.html"
+  },
+  "identity": {
+    "title": "居民身份证法",
+    "since": "2012-01-01",
+    "url": "https://jtgl.beijing.gov.cn/jgj/jgxx/flfg/fl/203777/index.html"
+  },
+  "police": {
+    "title": "人民警察法",
+    "since": "2013-01-01",
+    "url": "https://www.bjchy.gov.cn/affair/zfyj/law/10945.htm"
+  },
+  "criminal": {
+    "title": "公安机关办理刑事案件程序规定",
+    "since": "2020-09-01",
+    "url": "https://www.gov.cn/zhengce/2021-12/25/content_5712867.htm"
+  },
+  "arbitration": {
+    "title": "劳动争议调解仲裁法",
+    "since": "2008-05-01",
+    "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201912/t20191219_1307906.html"
+  },
+  "injury": {
+    "title": "工伤保险条例",
+    "since": "2011-01-01",
+    "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=610"
+  },
+  "consumer": {
+    "title": "消费者权益保护法",
+    "since": "2014-03-15",
+    "url": "https://fgw.sh.gov.cn/cmsres/04/04d7427e16af484bab5557653dc4133b/1679a2dc2c228635b64e013f21de5dd1.pdf"
+  },
+  "road": {
+    "title": "道路交通安全法",
+    "since": "2021-04-29",
+    "url": "https://jtgl.beijing.gov.cn/jgj/jgxx/flfg/fl/205308/index.html"
+  },
+  "crash": {
+    "title": "道路交通事故处理程序规定",
+    "since": "2018-05-01",
+    "url": "https://jtgl.beijing.gov.cn/jgj/jgxx/flfg/gabgz/123886/index.html"
+  },
+  "violence": {
+    "title": "反家庭暴力法",
+    "since": "2016-03-01",
+    "url": "https://www.gov.cn/zhengce/2015-12/28/content_5029898.htm"
+  },
+  "fraud": {
+    "title": "反电信网络诈骗法",
+    "since": "2022-12-01",
+    "url": "https://wap.miit.gov.cn/jgsj/zfs/fl/art/2022/art_d30139b442a141f48f05775d8c0b3cee.html"
+  },
+  "civil": {
+    "title": "民法典",
+    "since": "2021-01-01",
+    "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+  },
+  "procedure": {
+    "title": "民事诉讼法",
+    "since": "2024-01-01",
+    "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
   }
 }

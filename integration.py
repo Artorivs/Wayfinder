@@ -104,6 +104,21 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
             for scheme in ['light','dark']:
                 p.emulate_media(color_scheme=scheme)
                 audit()
+    # Every guide opens, fits a phone and passes the accessibility scan with its sources shown.
+    go('情况核对')
+    btn('重新开始')
+    names=p.locator('.picker button').all_text_contents()[7:]
+    assert len(names)==11,names
+    for i,name in enumerate(names):
+        btn(name)
+        assert p.locator('.steps h2').inner_text()==name
+        p.locator('.steps summary').evaluate_all('all=>all.forEach(s=>s.parentElement.open=true)')
+        if not i:btn('查看依据')
+        for width in [360,1200]:
+            p.set_viewport_size({'width':width,'height':900})
+            assert p.evaluate('document.body.scrollWidth')<=width,name
+        if os.getenv('WF_AUDIT') and i in (0,10):audit()
+        btn('选择其他情形')
     if os.getenv('WF_HELPER'):
         p.context.set_offline(False)
         p.goto('http://127.0.0.1:8765/')

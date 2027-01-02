@@ -4,11 +4,13 @@ import { Workspace, Path, Estimate, References } from './workspace.tsx'
 import { Assistant, Files, Learn } from './extras.tsx'
 import { fresh, branch, unbranch, relink, gate, penalty, period } from './model.ts'
 import type { Dossier, Item, Entry } from './model.ts'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { questions, topics, sources, reviewed, common } from './rules.ts'
 import type { Citation } from './rules.ts'
-import { choices, choose, evaluate, examples, suggest, unsure } from './engine.ts'
+import { choices, choose, evaluate, examples, unsure } from './engine.ts'
+import { analyse, guides } from './guides.ts'
+import type { Reading } from './guides.ts'
 import type { Act } from './engine.ts'
 import { version } from './package.json'
 
@@ -192,6 +194,78 @@ function Result({
     </section>
   )
 }
+function List({ steps }: { steps: string[] }) {
+  return (
+    <ol>
+      {steps.map((s) => (
+        <li key={s}>{s}</li>
+      ))}
+    </ol>
+  )
+}
+function Pick({
+  ids,
+  open,
+  current,
+}: {
+  ids: string[]
+  open: (id: string) => void
+  current?: string
+}) {
+  return ids.map((id) => (
+    <button key={id} aria-pressed={current === id} onClick={() => open(id)}>
+      {guides[id]!.name}
+    </button>
+  ))
+}
+// Practical steps for one kind of matter. Parts that fit the description start open.
+function Steps({
+  id,
+  note,
+  detail,
+  toggle,
+  start,
+}: {
+  id: string
+  note: string
+  detail: boolean
+  toggle: () => void
+  start: (topic: string) => void
+}) {
+  const g = guides[id]!
+  const fits = g.parts.map((p) => g.parts.length === 1 || !!p.pattern?.test(note))
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    title.current?.focus({ preventScroll: true })
+    title.current?.scrollIntoView({ block: 'start' })
+  }, [])
+  return (
+    <article className="report steps">
+      <div className="heading">
+        <h2 ref={title} tabIndex={-1}>
+          {g.name}
+        </h2>
+        <button aria-pressed={detail} onClick={toggle}>
+          {detail ? '收起依据' : '查看依据'}
+        </button>
+      </div>
+      <p className="first">{g.first}</p>
+      {!fits.includes(true) && <p>请选择符合的情况：</p>}
+      {g.parts.map((p, i) => (
+        <details key={p.title} open={fits[i]}>
+          <summary>{p.title}</summary>
+          <List steps={p.steps} />
+          {p.topic && <button onClick={() => start(p.topic!)}>回答问题，核对处理途径</button>}
+          <div className={detail ? '' : 'printOnly'}>
+            <Sources refs={p.basis} />
+          </div>
+        </details>
+      ))}
+      <p>{g.contact}</p>
+      <p>以上为一般步骤，不针对具体案件作出结论。</p>
+    </article>
+  )
+}
 function App() {
   const [cases, save] = useState<Dossier[]>([])
   const [note, setNote] = useState('')
@@ -202,12 +276,12 @@ function App() {
   const [view, setView] = useState(home)
   const [more, setMore] = useState(false)
   const [detail, toggle] = useState(false)
-  const [story, tell] = useState(false)
+  const [reading, setReading] = useState<Reading | null>(null)
+  const [guide, open] = useState('')
   // Choosing what to add next, then how it relates to the current act.
   const [adding, setAdding] = useState(false)
   const [pending, ask] = useState('')
   const acts = items.map((i) => i.branches[i.chosen] ?? i.branches[0]!)
-  const suggestions = suggest(note)
   const item = items[active]
   const current = item?.branches[focus]
   const dirty = items.length + entries.length + cases.length > 0 || !!note.trim()
@@ -239,17 +313,25 @@ function App() {
     setFocus(0)
     settle()
     toggle(false)
+    setReading(null)
+    open('')
     setView(home)
   }
-  function reset(next = '') {
-    if (
-      dirty &&
-      !window.confirm(next ? '是否以示例替换当前内容？' : '是否清空全部内容并重新开始？')
-    )
-      return
-    if (!next) save([])
-    load({ note: next, items: [], entries: [] })
-    tell(!!next)
+  function reset() {
+    if (dirty && !window.confirm('是否清空全部内容并重新开始？')) return
+    save([])
+    load({ note: '', items: [], entries: [] })
+  }
+  function read(text: string) {
+    const next = analyse(text)
+    setReading(next)
+    open(next.clear ? next.found[0]! : '')
+  }
+  function sample(text: string) {
+    const own = note.trim() && !examples.some(([, s]) => s === note)
+    if (own && !window.confirm('是否以示例替换当前内容？')) return
+    setNote(text)
+    read(text)
   }
   // An unconfirmed entry stays on record, but its finding is withheld.
   function add(topic: string, identified = true) {
@@ -281,45 +363,25 @@ function App() {
   const picker = (
     <div className="picker">
       {Object.entries(topics).map(([id, t]) => (
-        <button
-          key={id}
-          className={suggestions.includes(id) ? 'suggest' : ''}
-          aria-pressed={pending === id}
-          onClick={() => (item ? ask(id) : add(id))}
-        >
+        <button key={id} aria-pressed={pending === id} onClick={() => (item ? ask(id) : add(id))}>
           {t.name}
         </button>
       ))}
+      {!item && <Pick ids={['police']} open={open} />}
     </div>
   )
-  const words = (
-    <details open={story} onToggle={(e) => tell(e.currentTarget.open)}>
-      <summary>{item ? '填写事情经过（选填）' : '无法判断时，请填写事情经过'}</summary>
-      <textarea
-        aria-label="事情经过"
-        maxLength={12000}
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-        placeholder="例如：执法人员拿走了我的货物，数日后又送达了罚款决定书。请勿填写姓名、电话或证件号码。"
-      />
-      {note.trim() && !item && (
-        <p role="status">
-          {suggestions.length
-            ? '可能涉及：' +
-              suggestions.map((id) => topics[id]!.name).join('、') +
-              '。请在上方选择。'
-            : '未能识别。请在上方选择最接近的情形。'}
-        </p>
-      )}
-      <div className="examples">
-        示例{'　'}
-        {examples.map(([name, s]) => (
-          <button key={name} aria-pressed={note === s} onClick={() => reset(s)}>
-            {name}
-          </button>
-        ))}
-      </div>
-    </details>
+  const box = (
+    <textarea
+      aria-label="事情经过"
+      maxLength={12000}
+      value={note}
+      onChange={(e) => {
+        setNote(e.target.value)
+        setReading(null)
+        open('')
+      }}
+      placeholder="例如：警察要求出示身份证，我拒绝后，他们要带我去派出所。请勿填写姓名、电话或证件号码。"
+    />
   )
   const tab = (v: string) => (
     <button key={v} aria-pressed={v === view} onClick={() => setView(v)}>
@@ -342,7 +404,9 @@ function App() {
         {dirty && (
           <div className="right">
             <button onClick={() => reset()}>重新开始</button>
-            {view === home && item && <button onClick={() => window.print()}>打印</button>}
+            {view === home && (item || guide) && (
+              <button onClick={() => window.print()}>打印</button>
+            )}
           </div>
         )}
       </header>
@@ -376,7 +440,8 @@ function App() {
             data={{ note, items, entries }}
             setNote={(s) => {
               setNote(s)
-              tell(true)
+              setReading(null)
+              open('')
               setView(home)
             }}
             replace={(d) => {
@@ -393,16 +458,76 @@ function App() {
         ) : !item || !current ? (
           <>
             <section className="hero">
-              <h1>对行政机关的决定不服，首先应当如何处理？</h1>
-              <div>请回答几个简单的问题，了解是否应先申请行政复议。所填内容仅保留在本设备。</div>
+              <h1>遇到法律问题，下一步应当如何处理？</h1>
+              <div>请描述发生的事情，即可查看处理步骤。所填内容仅保留在本设备。</div>
             </section>
-            <article>
-              <h2>请选择最接近的情形</h2>
-              {picker}
-              {words}
+            <article className="input">
+              <h2>请描述发生的事情</h2>
+              {box}
+              <button className="primary" disabled={!note.trim()} onClick={() => read(note)}>
+                分析
+              </button>
+              <div className="examples">
+                示例{'　'}
+                {examples.map(([name, s]) => (
+                  <button key={name} aria-pressed={note === s} onClick={() => sample(s!)}>
+                    {name}
+                  </button>
+                ))}
+              </div>
+              {reading && (
+                <div role="status">
+                  {reading.found.length ? (
+                    <h3>可能涉及以下情形，请选择最符合的一项：</h3>
+                  ) : (
+                    <p>
+                      未能识别。请补充对方是谁、发生了什么，或在下方直接选择。也可拨打 12348
+                      公共法律服务热线咨询。
+                    </p>
+                  )}
+                </div>
+              )}
+              {reading && reading.found.length > 0 && (
+                <div className="picker found">
+                  <Pick ids={reading.found} open={open} current={guide} />
+                </div>
+              )}
             </article>
+            {guide ? (
+              <>
+                <Steps
+                  key={guide + note}
+                  id={guide}
+                  note={note}
+                  detail={detail}
+                  toggle={() => toggle(!detail)}
+                  start={add}
+                />
+                <button
+                  onClick={() => {
+                    open('')
+                    setReading(null)
+                  }}
+                >
+                  选择其他情形
+                </button>
+              </>
+            ) : (
+              <article>
+                <h2>或直接选择</h2>
+                <h3>与行政机关有关</h3>
+                {picker}
+                <h3>其他纠纷</h3>
+                <div className="picker">
+                  <Pick
+                    ids={Object.keys(guides).filter((id) => !topics[id] && id !== 'police')}
+                    open={open}
+                  />
+                </div>
+              </article>
+            )}
             <div className="notice">
-              申请行政复议的期限一般为 60 日。请先核对收到决定的日期，并尽早办理。
+              部分期限较短。请先记录事情发生和收到文书的日期，并尽早办理。
             </div>
           </>
         ) : (
@@ -502,6 +627,15 @@ function App() {
               </article>
               <article className="input">
                 <details>
+                  <summary>查看处理步骤</summary>
+                  {guides[current.topic]!.parts.map((p) => (
+                    <div key={p.title}>
+                      {guides[current.topic]!.parts.length > 1 && <h3>{p.title}</h3>}
+                      <List steps={p.steps} />
+                    </div>
+                  ))}
+                </details>
+                <details>
                   <summary>事实不明或材料矛盾？</summary>
                   <label>
                     <input
@@ -538,7 +672,10 @@ function App() {
                   </label>
                   <button onClick={remove}>删除本项</button>
                 </details>
-                {words}
+                <details>
+                  <summary>填写事情经过（选填）</summary>
+                  {box}
+                </details>
                 {adding ? (
                   <div className="cue">
                     <h3>请选择其他情形</h3>
@@ -571,8 +708,7 @@ function App() {
           </div>
         )}
         <footer>
-          本工具仅供教学，不构成法律意见。仅核对常见情形，适用于中国大陆 2026 年 7 月 1
-          日以后作出的决定。v
+          本工具仅供教学，不构成法律意见。仅涉及中国大陆的常见情形，核对日期为 {reviewed}。v
           {version}
           <details>
             <summary>隐私与说明 · Privacy</summary>
@@ -585,7 +721,8 @@ function App() {
             </p>
             <p>
               本工具由 AI
-              辅助开发，可能存在错误。本工具不代表行政机关、法院或律师，不会代为提交申请，也不会延长期限。情况紧急的，请直接联系有关机关或律师。
+              辅助开发，可能存在错误。本工具不代表行政机关、法院或律师，不会代为提交申请，也不会延长期限。行政复议部分适用于
+              2026 年 7 月 1 日以后作出的决定。情况紧急的，请直接联系有关机关或律师。
             </p>
             <p>代码限非商业使用。原创教学材料按 CC BY-NC 4.0 授权。问津于法，循理而行。</p>
             <p>

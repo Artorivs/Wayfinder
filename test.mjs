@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { topics, questions, findings, sources, common } from './rules.ts'
-import { choices, choose, evaluate, suggest, unsure } from './engine.ts'
+import { choices, choose, evaluate, examples, suggest, unsure } from './engine.ts'
+import { analyse, guides } from './guides.ts'
+import { digest, read } from './train.mjs'
+import model from './training/model.json' with { type: 'json' }
 
 const seen = new Set(),
   ends = new Set()
@@ -88,6 +91,52 @@ const jargon = /定性|前置|履职|受理日|起算|管辖|适格|程序状态
 for (const q of Object.values(questions))
   assert.ok(!jargon.test(q.title + q.hint + q.options.map(([n]) => n).join()), q.title)
 for (const f of Object.values(findings)) assert.ok(!jargon.test(f.reason), f.reason)
+// Free text. The sentences in check.txt are never used for training.
+{
+  const known = [...Object.keys(guides), 'none'].sort()
+  assert.deepEqual([...model.classes].sort(), known)
+  assert.equal(model.digest, digest(), 'Run node train.mjs after editing the phrases')
+  for (const id of Object.keys(topics)) assert.equal(guides[id].name, topics[id].name)
+  for (const [id, g] of Object.entries(guides)) {
+    assert.ok(g.parts.length && /\d{3}/.test(g.contact), id)
+    for (const p of g.parts) {
+      assert.ok(p.steps.length)
+      references(p.basis)
+      if (p.topic) assert.ok(topics[p.topic])
+      assert.ok(!jargon.test(p.title + p.steps.join()) && !/[你您]/.test(p.steps.join()), p.title)
+    }
+  }
+  const trained = new Set(read('training/phrases.txt').map(([, text]) => text))
+  const rows = read('training/check.txt')
+  for (const [, text] of rows) assert.ok(!trained.has(text), text)
+  const offered = rows.filter(([id, text]) => {
+    const { found } = analyse(text)
+    return id === 'none' ? !found.length : found.includes(id)
+  }).length
+  assert.ok(offered / rows.length >= 0.95, 'Recognition fell to ' + offered)
+  for (const [text, id, parts] of [
+    [
+      '警察突然要我出示身份证，我不给，他们要拉我去警局。我该怎么办？',
+      'police',
+      ['被要求出示身份证', '被要求或强行带往公安机关'],
+    ],
+    [examples[1][1], 'labour', ['拖欠工资、加班费或补偿']],
+    [examples[3][1], 'fraud', ['下一步']],
+  ]) {
+    const { found, clear } = analyse(text)
+    assert.ok(clear && found[0] === id, text)
+    const fits = guides[id].parts.filter((p) => !p.pattern || p.pattern.test(text))
+    assert.deepEqual(
+      fits.map((p) => p.title),
+      parts,
+    )
+  }
+  // A safety matter is offered even when other words dominate.
+  assert.ok(analyse('离婚后房子和存款怎么分，他昨天还打我').found.includes('violence'))
+  for (const text of ['', '。。。', 'hello', '今天天气怎么样'])
+    assert.deepEqual(analyse(text).found, [], text)
+  console.log({ guides: known.length - 1, offered, sentences: rows.length })
+}
 console.log({
   paths,
   incomplete,

@@ -1,8 +1,21 @@
-# Verification record · 1.1.1
+# Verification record · 1.2.0
 
-Version 1.1.1 changes wording only. Every path reaches the same finding as in 1.1.0, and the checks below were repeated.
+Version 1.2.0 adds free-text analysis and general guides. The screening rules are unchanged, and every path reaches the same finding as in 1.1.1.
 
-## Review for this release
+## Review for 1.2.0
+
+- The provisions cited in guides.ts were read on 2 January 2027 on government or court websites, apart from the limits listed below. This was an AI-assisted reading, not a legal sign-off. Practical advice, such as keeping receipts or calling a bank, does not rest on a cited article.
+- Some texts come from local government copies, including the Public Security Administration Penalties Law in force from 1 January 2026. The Police Law text is the 2012 version. A revision draft was open for comment until 2 February 2026 and no adopted revision was found. Draft changes to the traffic accident procedure were also published in 2026. Recheck both before relying on them.
+- Hotline numbers, and the practice of accepting other identity documents, come from secondary or official question-and-answer pages and may change locally.
+- The classifier was trained on invented sentences. On 132 separate invented sentences it ranked the intended matter first in 112 and among the first three in 130. The app offered the intended matter, or correctly offered none, in 130. The sentences were written by the same developer, so accuracy on real accounts is unknown and likely lower. Ordinary test runs fail if the offered share falls below 95%.
+- When one matter stands out, its guide opens directly. In 4 of the 66 check sentences treated this way the guide was not the intended one. The other suggestions and the full list stay one press away.
+- Chromium 159 opened all 11 new guides at 360 and 1200 pixels. The accessibility scan covered the first and last of them in the theme then active, in addition to the earlier views.
+
+## Review for 1.1.1
+
+Version 1.1.1 changed wording only. Every path reached the same finding as in 1.1.0.
+
+### Checks for 1.1.x
 
 - Wording changed. Every question kept its id, option order and target, so all 85 paths still reach the same finding. Tests reject specialist terms in questions, answers and reasons, and reject merged answers with different targets.
 - The time limits now shown to users were checked on 1 January 2027 against Article 42 of the [Administrative Licensing Law](https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250306_1958906.html) and Article 33 of the [Regulations on Open Government Information](https://www.gov.cn/zhengce/content/2019-04/15/content_5382991.htm). Both allow extensions, which the question mentions.
@@ -60,6 +73,6 @@ These checks cover the implemented model and selected user interactions. They do
 
 The simulator withholds dates before confirmation or outside July 2026 through December 2027. Tests include a 15-day period beginning after service on 16 September 2026, with nominal end 1 October and adjusted end 8 October. The three additional Lean theorems cover withholding or preserving a hypothetical date according to two flags. They do not prove calendar arithmetic.
 
-Run node impact.mjs after updating any law or rule. The baseline covers 85 paths, seven exercises and four implementation files. A source metadata change conservatively flags every path citing that instrument. Inspect the affected cases, check the official text and effective date, update the expected tests, then run node impact.mjs --record and review the diff. A change to an external page alone is invisible until a maintainer updates the repository. Earlier-law selection is outside scope.
+Run node impact.mjs after updating any law or rule. The baseline covers 85 paths, seven exercises and five implementation files. A source metadata change conservatively flags every path citing that instrument. Inspect the affected cases, check the official text and effective date, update the expected tests, then run node impact.mjs --record and review the diff. A change to an external page alone is invisible until a maintainer updates the repository. Earlier-law selection is outside scope.
 
 The cross-browser test passed in Chromium 158, Firefox 153 and Playwright WebKit 26.5 with HTTP requests blocked. It includes keyboard selection, two case snapshots, a stage change, an English question, a passage lookup and mobile widths. The same engines are rerun in CI for each push. Playwright WebKit is a proxy for engine compatibility. Physical Safari devices and assistive technologies require separate testing. Chromium also passed an offline reload with an empty case after the service worker cached only four assets.

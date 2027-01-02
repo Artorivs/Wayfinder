@@ -31,15 +31,41 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     yes,no,unknown='应先申请行政复议','一般无须先行复议','信息尚不完整'
     fine,seized,licence,asked,info='罚款或其他处罚','财物被扣押、查封或拆除','办理证照','申请后机关未予办理','申请公开政府信息'
     # One question on the first screen, and few controls around it.
-    assert p.locator('.picker button').count()==7
+    assert p.locator('.picker button').count()==18
     assert p.locator('header button:visible').count()==4
-    assert len(p.locator('body').inner_text())<330
+    assert len(p.locator('body').inner_text())<430
+    assert '先申请行政复议' not in p.locator('body').inner_text()
     screen('home')
-    p.get_by_text('无法判断时').click()
+    # Free text leads to practical steps, with the matching parts open.
+    story=p.get_by_label('事情经过')
+    story.fill('警察突然要我出示身份证，我不给，他们要拉我去警局。我该怎么办？')
+    click('分析')
+    steps=p.locator('.steps')
+    assert steps.locator('h2').inner_text()=='警察查验、带离或拘留'
+    assert steps.locator('details[open] > summary').all_text_contents()==['被要求出示身份证','被要求或强行带往公安机关']
+    assert '居民身份证法' not in steps.inner_text()
+    screen('steps')
+    # The printout carries the sources, never the account itself.
+    p.emulate_media(media='print')
+    assert not story.is_visible() and steps.is_visible()
+    assert '居民身份证法' in steps.inner_text()
+    p.emulate_media(media='screen')
+    click('查看依据')
+    assert '居民身份证法' in steps.inner_text()
+    click('收起依据')
+    click('选择其他情形')
+    assert steps.count()==0
+    click('工资、辞退或工伤')
+    assert steps.locator('details[open]').count()==0
+    # Editing the text withdraws an analysis of the old wording.
+    story.fill('今天天气怎么样')
+    assert steps.count()==0
+    click('分析')
+    p.get_by_text('未能识别').wait_for()
     click('现场执法')
-    assert seized in p.locator('details [role=status]').inner_text()
+    assert p.locator('.found button').all_text_contents()==[seized,fine]
     results()
-    click(seized)
+    click('回答问题，核对处理途径')
     results(unknown)
     click('不能确定')
     results(unknown)

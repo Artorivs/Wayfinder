@@ -18,7 +18,7 @@ function walk(id, path, refs) {
 for (const [id, t] of Object.entries(topics)) walk(t.start, [id], [])
 for (const [name, scenario] of Object.entries(scenarios))
   record['simulation/' + name] = hash([scenario, sources.review, sources.time, sources.suit])
-for (const path of ['model.ts', 'simulation.ts', 'workspace.tsx', 'lab.tsx'])
+for (const path of ['model.ts', 'simulation.ts', 'workspace.tsx', 'lab.tsx', 'guides.ts'])
   record['manual-review/' + path] = hash(readFileSync(path, 'utf8'))
 const file = 'verification/review.json'
 if (process.argv.includes('--record'))

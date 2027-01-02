@@ -106,7 +106,7 @@ export function English() {
   const result = evaluate(act)
   return (
     <article lang="en">
-      <h2>Is administrative reconsideration required first?</h2>
+      <h2>Disputing an official decision</h2>
       <p>
         Reconsideration is a free review of a decision by the government or a higher authority. You
         usually have 60 days to apply and should do so promptly. For mainland China only.
@@ -139,7 +139,8 @@ export function English() {
       </div>
       <p>
         Each decision needs its own application. This is a teaching tool, not legal advice. Answers
-        here are separate from the Chinese pages.
+        here are separate from the Chinese pages, which also cover police, work, consumer, family
+        and other disputes.
       </p>
       <div className="refs" lang="zh-CN">
         {result.basis.map(([id, a]) => (

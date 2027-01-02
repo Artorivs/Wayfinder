@@ -1,8 +1,12 @@
-# 问津 · Wayfinder 1.1.1
+# 问津 · Wayfinder 1.2.0
 
 ## [进入应用 Open the app](https://artorivs.github.io/Wayfinder/)
 
-对罚款、扣押、征收等决定不服，首先应当如何处理？请回答几个简单的问题，了解是否应先申请行政复议。无需安装或登录，所填内容不会上传。
+遇到法律问题，下一步应当如何处理？请用自己的话描述发生的事情，点击“分析”，即可查看处理步骤。无需安装、登录或设置模型，所填内容不会上传。
+
+例如：“警察突然要我出示身份证，我不给，他们要拉我去警局。我该怎么办？”
+
+涉及范围：警察查验与拘留、罚款、扣押与拆除、办理证照、机关不作为、信息公开、征地拆迁、土地权属、劳动、消费、交通事故、家庭暴力、诈骗、借款与合同、房屋与邻里、婚姻与继承、人身伤害与名誉、法院诉讼与执行。
 
 本工具仅供教学，不构成法律意见，适用于中国大陆。请使用虚构材料。
 
@@ -16,15 +20,21 @@ The rest of this page is for reviewers and developers.
 
 ## 课堂评阅
 
-“更多”里的“推演对照”可比较三份方案，并练习复议审理和起诉期限。“English”可单独练习七类问答，法条为中文。[源码仓库二维码](docs/Repository-QR.png) 指向本公开仓库，无需登录。
+“更多”里的“推演对照”可比较三份方案，并练习复议审理和起诉期限。“English”可单独练习七类行政争议的问答，法条为中文。[源码仓库二维码](docs/Repository-QR.png) 指向本公开仓库，无需登录。
 
 ## Start with one case
 
-A vendor says officers took some goods. Choose 财物被扣押、查封或拆除. If the vendor also received a fine, press ＋ 添加其他决定 and answer whether it is another decision, the same one, or unclear. Each decision is evaluated independently. An unclear one is kept but its result is withheld. Dates and records are under 期限与材料.
+Type what happened in ordinary words and press 分析. A small classifier bundled with the page suggests up to a few of 18 matters, and the page shows general steps for the one that fits. The seven administrative matters also lead to detailed questions.
+
+For example, a vendor says officers took some goods. Choose 财物被扣押、查封或拆除. If the vendor also received a fine, press ＋ 添加其他决定 and answer whether it is another decision, the same one, or unclear. Each decision is evaluated independently. An unclear one is kept but its result is withheld. Dates and records are under 期限与材料.
 
 The questions ask only what a person can see or remember. Legal categories and articles appear after 查看依据 and in the printout.
 
-The rule check covers selected aspects of seven topics. It cannot establish general admissibility, jurisdiction, historical law or all special procedures. It never submits an application. The case-linked reference date is limited to the ordinary first reconsideration application for supported penalties. Do not rely on it to defer action.
+The steps are general information and reach no conclusion on a case. The rule check covers selected aspects of seven topics. It cannot establish general admissibility, jurisdiction, historical law or all special procedures. It never submits an application. The case-linked reference date is limited to the ordinary first reconsideration application for supported penalties. Do not rely on it to defer action.
+
+### The built-in classifier
+
+train.mjs fits a multinomial logistic regression on single characters and neighbouring pairs from training/phrases.txt, and writes training/model.json. It needs no key, download or network. After editing the phrases, run `node train.mjs`. It prints the result on training/check.txt, which is never used for training. All sentences are invented, so these figures do not measure performance on real accounts. The classifier only picks which guide to show. It writes no text and reaches no legal conclusion.
 
 ## Local setup
 
