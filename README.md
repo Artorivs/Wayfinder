@@ -1,4 +1,4 @@
-# 问津 · Wayfinder 1.2.1
+# 问津 · Wayfinder 1.2.2
 
 ## [进入应用 Open the app](https://artorivs.github.io/Wayfinder/)
 

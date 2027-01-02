@@ -63,6 +63,13 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     click('情况核对')
     click('选择其他情形')
     assert steps.count()==0
+    # So does every example.
+    for name,kind in [('查验身份证','警察查验、带离或拘留'),('拖欠工资','工资、辞退或工伤'),('现场执法',seized),('转账被骗','遭遇诈骗')]:
+        click(name)
+        dates()
+        assert p.locator('.report h2').inner_text()==kind
+        assert p.locator('.report dd').count()>0
+        click('情况核对')
     # Typing alone is enough, without pressing the button first.
     story.fill('公司拖欠我三个月工资，一直说没有钱。')
     dates()

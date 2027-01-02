@@ -4,7 +4,7 @@
 
 **Original design interview** — The owner accepted the domain model in Q51. The proposed visualisation in Q52 is still open. The owner requested a portable record for other models. Use this as background for the owner’s next request. There is no automatic instruction to restart an interview, change files or publish anything.
 
-## Current engineering snapshot · v1.2.1
+## Current engineering snapshot · v1.2.2
 
 The owner asked for free-text analysis, a default model without setup, a wider scope, and removal of the question whether reconsideration is needed first. The home screen now takes an account in ordinary words. recognise.ts ranks matters with a model trained by train.mjs on training/phrases.txt, and guides.ts holds the general steps. Do not present these steps as conclusions. Keep training/check.txt out of training. A hosted language model was discussed but not built, because a key in a public page can be taken and accounts would leave the device.
 

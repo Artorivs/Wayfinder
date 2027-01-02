@@ -334,6 +334,7 @@ function App() {
   const [view, setView] = useState(home)
   const [more, setMore] = useState(false)
   const [detail, toggle] = useState(false)
+  const [stale, setStale] = useState(false)
   const [reading, setReading] = useState<Reading | null>(null)
   const [guide, open] = useState('')
   // Choosing what to add next, then how it relates to the current act.
@@ -343,6 +344,36 @@ function App() {
   const item = items[active]
   const current = item?.branches[focus]
   const dirty = items.length + entries.length + cases.length > 0 || !!note.trim()
+  // Each worker keeps one cache named after its release, so another name means a newer one.
+  useEffect(() => {
+    if (location.protocol === 'file:' || !('serviceWorker' in navigator)) return
+    const check = () =>
+      caches
+        .keys()
+        .then((all) =>
+          setStale(all.some((k) => k.startsWith('wayfinder-') && !k.endsWith('-' + version))),
+        )
+        .catch(() => {})
+    // The earlier cache is removed while the new worker activates, so compare after that.
+    const tell = () => {
+      const worker = navigator.serviceWorker.controller
+      if (!worker || worker.state === 'activated') check()
+      else worker.addEventListener('statechange', () => worker.state === 'activated' && check())
+    }
+    const look = () => {
+      if (document.visibilityState === 'visible')
+        navigator.serviceWorker
+          .getRegistration()
+          .then((r) => r?.update())
+          .catch(() => {})
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', tell)
+    document.addEventListener('visibilitychange', look)
+    return () => {
+      navigator.serviceWorker.removeEventListener('controllerchange', tell)
+      document.removeEventListener('visibilitychange', look)
+    }
+  }, [])
   // Case data lives in memory only, so let the browser confirm before it is lost.
   useEffect(() => {
     if (!dirty) return
@@ -474,6 +505,12 @@ function App() {
         )}
       </header>
       <main>
+        {stale && (
+          <div className="notice" role="status">
+            已发布新版本，刷新后启用。{dirty && '刷新将清除所填内容，请先保存。'}{' '}
+            <button onClick={() => location.reload()}>刷新</button>
+          </div>
+        )}
         {view === '推演对照' ? (
           <Lab
             cases={cases}

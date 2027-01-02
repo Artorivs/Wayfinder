@@ -1,5 +1,11 @@
 # Release history
 
+## 1.2.2 · 2027-01-02 · Updates reach visitors at once
+
+- Opening the site now asks the server for the current version. Before, a browser could reuse an old copy for up to ten minutes.
+- A page left open says when a newer version has been published and offers to refresh.
+- The examples are now covered by tests on 期限与材料. No other behaviour changed.
+
 ## 1.2.1 · 2027-01-02 · Time limits for every matter
 
 - 期限与材料 now uses what was typed under 情况核对. It lists the usual time limits and papers to prepare for the recognised matter. Before, it asked for a matter to be chosen unless an administrative question had been started.
